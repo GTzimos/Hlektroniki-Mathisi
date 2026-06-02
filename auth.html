@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>e-Portfolio — Σύνδεση</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body.auth-page {
+    background:
+      radial-gradient(ellipse at 10% 10%, rgba(103,173,224,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 90%, rgba(18,60,100,0.14) 0%, transparent 50%),
+      var(--gray-50);
+  }
+  .auth-layout {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  @media (max-width: 720px) {
+    .auth-layout { grid-template-columns: 1fr; }
+    .auth-brand-panel { display: none; }
+  }
+
+  /* ── Left brand panel ── */
+  .auth-brand-panel {
+    background: linear-gradient(155deg, #123C64 0%, #0a2a48 60%, #061525 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 4rem 3.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-brand-panel::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .auth-brand-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+  .brand-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: #fff;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .brand-tagline {
+    font-size: 16px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.6;
+    max-width: 320px;
+    margin-bottom: 2.5rem;
+  }
+  .brand-features {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand-feat {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .brand-feat-icon {
+    font-size: 18px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .brand-feat-title { font-weight: 500; color: #fff; }
+
+  /* ── Right form panel ── */
+  .auth-form-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    position: relative;
+  }
+  .auth-form-inner {
+    width: 100%;
+    max-width: 380px;
+  }
+  .auth-form-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--gray-900);
+    margin-bottom: 4px;
+  }
+  .auth-form-sub {
+    font-size: 14px;
+    color: var(--gray-400);
+    margin-bottom: 1.5rem;
+  }
+  .auth-tabs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 1.25rem;
+    background: var(--gray-100);
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .auth-tab-btn {
+    padding: 9px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    background: transparent;
+    color: var(--gray-400);
+    transition: all 0.15s;
+  }
+  .auth-tab-btn.active {
+    background: var(--white);
+    color: var(--green-dark);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .auth-form-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .auth-field-group { display: flex; flex-direction: column; gap: 5px; }
+  .auth-field-label { font-size: 13px; color: var(--gray-700); font-weight: 500; }
+  .auth-field-input {
+    padding: 10px 13px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--gray-900);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  .auth-field-input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+  }
+  .auth-submit-btn {
+    width: 100%;
+    padding: 11px;
+    font-size: 15px;
+    font-family: inherit;
+    font-weight: 500;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--green);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    margin-top: 4px;
+  }
+  .auth-submit-btn:hover  { background: var(--green-dark); }
+  .auth-submit-btn:active { transform: scale(0.98); }
+  .auth-error-box {
+    background: var(--red-light);
+    color: var(--red);
+    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: none;
+  }
+  .auth-theme-btn {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 20;
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+
+<button id="auth-theme-toggle" class="btn-sm auth-theme-btn" type="button">🌙 Dark</button>
+
+<div class="auth-layout">
+
+  <!-- Left: brand -->
+  <div class="auth-brand-panel">
+    <div class="brand-logo">e-Portfolio</div>
+    <p class="brand-tagline">Ο ψηφιακός φάκελος που ακολουθεί την ακαδημαϊκή σου πορεία από την πρώτη μέρα.</p>
+    <div class="brand-features">
+      <div class="brand-feat">
+        <span class="brand-feat-icon">📁</span>
+        <div><div class="brand-feat-title">Τεκμήρια</div>Οργάνωσε εργασίες, βίντεο και ψηφιακές δημιουργίες σε κατηγορίες.</div>
+      </div>
+      <div class="brand-feat">
+        <span class="brand-feat-icon">✍</span>
+        <div><div class="brand-feat-title">Αναστοχασμός</div>Γράψε κριτικό ημερολόγιο τριών επιπέδων βάθους.</div>
+      </div>
+      <div class="brand-feat">
+        <span class="brand-feat-icon">📊</span>
+        <div><div class="brand-feat-title">Αξιολόγηση Bloom</div>Παρακολούθησε την επίδοσή σου σε 4 κριτήρια με οπτικές ρουμπρίκες.</div>
+      </div>
+      <div class="brand-feat">
+        <span class="brand-feat-icon">🎯</span>
+        <div><div class="brand-feat-title">Μαθησιακοί Στόχοι</div>Θέσε, παρακολούθησε και ολοκλήρωσε στόχους εξαμήνου.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: form -->
+  <div class="auth-form-panel">
+    <div class="auth-form-inner">
+      <h1 class="auth-form-title">Καλωσόρισες</h1>
+      <p class="auth-form-sub" id="auth-sub-text">Σύνδεσε τον λογαριασμό σου για να συνεχίσεις.</p>
+
+      <div class="auth-tabs-row">
+        <button id="auth-tab-login"  class="auth-tab-btn active" type="button">Σύνδεση</button>
+        <button id="auth-tab-signup" class="auth-tab-btn"        type="button">Εγγραφή</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="form-login" class="auth-form-body">
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="login-email">Email</label>
+          <input class="auth-field-input" id="login-email" type="email" placeholder="student@university.gr" required>
+        </div>
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="login-password">Password</label>
+          <input class="auth-field-input" id="login-password" type="password" placeholder="••••••••" required>
+        </div>
+        <button class="auth-submit-btn" type="submit">Σύνδεση →</button>
+      </form>
+
+      <!-- Signup form -->
+      <form id="form-signup" class="auth-form-body" style="display:none">
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="signup-name">Ονοματεπώνυμο</label>
+          <input class="auth-field-input" id="signup-name" type="text" placeholder="π.χ. Μαρία Παπαδοπούλου" required>
+        </div>
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="signup-email">Email</label>
+          <input class="auth-field-input" id="signup-email" type="email" placeholder="student@university.gr" required>
+        </div>
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="signup-password">Password</label>
+          <input class="auth-field-input" id="signup-password" type="password" placeholder="Τουλάχιστον 6 χαρακτήρες" required>
+        </div>
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="signup-confirm">Επιβεβαίωση Password</label>
+          <input class="auth-field-input" id="signup-confirm" type="password" placeholder="Επανάλαβε το password" required>
+        </div>
+        <button class="auth-submit-btn" type="submit">Δημιουργία λογαριασμού →</button>
+      </form>
+
+      <div id="auth-error" class="auth-error-box" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="auth-page.js" defer></script>
+</body>
+</html>

@@ -4,329 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>e-Portfolio Φοιτητή</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap');
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --green: #1D9E75;
-    --green-light: #E1F5EE;
-    --green-dark: #0F6E56;
-    --amber: #EF9F27;
-    --amber-light: #FAEEDA;
-    --red-light: #FCEBEB;
-    --red: #A32D2D;
-    --blue-light: #E6F1FB;
-    --blue: #185FA5;
-    --gray-50: #F7F6F3;
-    --gray-100: #EEECEA;
-    --gray-200: #D4D2CC;
-    --gray-400: #888780;
-    --gray-700: #444441;
-    --gray-900: #1A1A18;
-    --white: #FFFFFF;
-    --radius: 10px;
-    --radius-sm: 6px;
-    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.05);
-    --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
-  }
-
-  body {
-    font-family: 'DM Sans', system-ui, sans-serif;
-    background: var(--gray-50);
-    color: var(--gray-900);
-    min-height: 100vh;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  /* ── Header ── */
-  .site-header {
-    background: var(--white);
-    border-bottom: 1px solid var(--gray-100);
-    padding: 0 2rem;
-    position: sticky; top: 0; z-index: 100;
-    display: flex; align-items: center; justify-content: space-between;
-    height: 56px;
-  }
-  .logo { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--green-dark); letter-spacing: -0.3px; }
-  .logo span { color: var(--gray-400); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 400; margin-left: 8px; }
-  .header-actions { display: flex; gap: 8px; }
-  .btn-sm {
-    padding: 6px 14px; font-size: 13px; border-radius: 99px; cursor: pointer;
-    border: 1px solid var(--gray-200); background: var(--white); color: var(--gray-700);
-    font-family: inherit; transition: all 0.15s;
-  }
-  .btn-sm:hover { background: var(--gray-50); border-color: var(--gray-400); }
-  .btn-sm.primary { background: var(--green); color: white; border-color: var(--green); }
-  .btn-sm.primary:hover { background: var(--green-dark); }
-
-  /* ── Layout ── */
-  .layout { display: grid; grid-template-columns: 260px 1fr; gap: 0; min-height: calc(100vh - 56px); }
-
-  /* ── Sidebar ── */
-  .sidebar {
-    background: var(--white);
-    border-right: 1px solid var(--gray-100);
-    padding: 1.5rem 1rem;
-    position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto;
-  }
-
-  .student-profile { text-align: center; padding-bottom: 1.5rem; border-bottom: 1px solid var(--gray-100); margin-bottom: 1.5rem; }
-  .avatar-wrap { position: relative; display: inline-block; margin-bottom: 12px; }
-  .avatar {
-    width: 72px; height: 72px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--green-light), #9FE1CB);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; font-weight: 500; color: var(--green-dark);
-    margin: 0 auto;
-  }
-  .avatar-edit {
-    position: absolute; bottom: 0; right: 0;
-    width: 22px; height: 22px; border-radius: 50%;
-    background: var(--white); border: 1px solid var(--gray-200);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 11px;
-  }
-  .profile-name { font-size: 16px; font-weight: 500; margin-bottom: 3px; }
-  .profile-dept { font-size: 12px; color: var(--gray-400); }
-  .profile-am { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
-
-  .progress-wrap { margin-top: 12px; }
-  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray-400); margin-bottom: 5px; }
-  .progress-bar { height: 5px; background: var(--gray-100); border-radius: 99px; overflow: hidden; }
-  .progress-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.5s; }
-
-  .nav-group { margin-bottom: 1.5rem; }
-  .nav-group-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-400); padding: 0 8px; margin-bottom: 4px; }
-  .nav-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer;
-    font-size: 14px; color: var(--gray-700); transition: all 0.12s;
-    border: none; background: none; width: 100%; text-align: left; font-family: inherit;
-  }
-  .nav-item:hover { background: var(--gray-50); color: var(--gray-900); }
-  .nav-item.active { background: var(--green-light); color: var(--green-dark); font-weight: 500; }
-  .nav-icon { font-size: 15px; width: 20px; text-align: center; }
-  .nav-badge {
-    margin-left: auto; font-size: 11px; padding: 1px 7px; border-radius: 99px;
-    background: var(--gray-100); color: var(--gray-400);
-  }
-  .nav-item.active .nav-badge { background: rgba(29,158,117,0.15); color: var(--green-dark); }
-
-  .sidebar-footer { border-top: 1px solid var(--gray-100); padding-top: 1rem; margin-top: auto; }
-  .completeness-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .comp-mini { background: var(--gray-50); border-radius: var(--radius-sm); padding: 8px; text-align: center; }
-  .comp-mini-num { font-size: 18px; font-weight: 500; color: var(--gray-900); }
-  .comp-mini-lbl { font-size: 11px; color: var(--gray-400); }
-
-  /* ── Main ── */
-  .main { padding: 2rem; max-width: 900px; }
-
-  .page-title { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--gray-900); margin-bottom: 0.25rem; }
-  .page-subtitle { font-size: 14px; color: var(--gray-400); margin-bottom: 1.5rem; }
-
-  /* ── Section headers ── */
-  .section-head {
-    display: flex; align-items: center; justify-content: space-between;
-    margin: 2rem 0 0.75rem;
-  }
-  .section-head:first-child { margin-top: 0; }
-  .section-title { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-400); }
-  .section-action { font-size: 13px; color: var(--green); cursor: pointer; border: none; background: none; font-family: inherit; }
-  .section-action:hover { color: var(--green-dark); text-decoration: underline; }
-
-  /* ── Cards ── */
-  .card {
-    background: var(--white); border: 1px solid var(--gray-100);
-    border-radius: var(--radius); padding: 1.25rem;
-    box-shadow: var(--shadow-sm);
-  }
-  .card + .card { margin-top: 12px; }
-
-  /* ── Artifact grid ── */
-  .artifact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-  .artifact-card {
-    background: var(--white); border: 1px solid var(--gray-100);
-    border-radius: var(--radius); padding: 1rem; cursor: pointer;
-    transition: all 0.15s; box-shadow: var(--shadow-sm);
-  }
-  .artifact-card:hover { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,158,117,0.08); transform: translateY(-1px); }
-  .artifact-icon {
-    width: 38px; height: 38px; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center; font-size: 17px; margin-bottom: 10px;
-  }
-  .icon-pdf { background: #FAECE7; }
-  .icon-doc { background: var(--blue-light); }
-  .icon-vid { background: #EEEDFE; }
-  .icon-img { background: #EAF3DE; }
-  .icon-lnk { background: var(--amber-light); }
-  .artifact-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
-  .artifact-meta { font-size: 12px; color: var(--gray-400); }
-  .artifact-tag {
-    display: inline-block; margin-top: 8px; font-size: 11px;
-    padding: 2px 8px; border-radius: 99px;
-    background: var(--gray-100); color: var(--gray-400);
-  }
-  .add-card {
-    background: none; border: 1.5px dashed var(--gray-200); border-radius: var(--radius);
-    padding: 1rem; cursor: pointer; width: 100%; font-family: inherit;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 6px; color: var(--gray-400); font-size: 13px; min-height: 120px;
-    transition: all 0.15s;
-  }
-  .add-card:hover { border-color: var(--green); color: var(--green); background: var(--green-light); }
-  .add-card .plus { font-size: 24px; line-height: 1; }
-
-  /* ── Reflections ── */
-  .ref-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow-sm); }
-  .ref-card + .ref-card { margin-top: 12px; }
-  .ref-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-  .ref-title-text { font-size: 15px; font-weight: 500; }
-  .ref-date { font-size: 12px; color: var(--gray-400); flex-shrink: 0; padding-top: 2px; }
-  .ref-body { font-size: 14px; color: var(--gray-700); line-height: 1.7; }
-  .ref-prompt {
-    margin-top: 10px; padding: 9px 13px;
-    background: var(--green-light); border-radius: var(--radius-sm);
-    border-left: 3px solid var(--green);
-    font-size: 13px; color: var(--green-dark); font-style: italic;
-  }
-  .ref-tags { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
-  .ref-tag {
-    font-size: 11px; padding: 3px 10px; border-radius: 99px;
-    background: var(--blue-light); color: var(--blue);
-  }
-  .ref-actions { margin-top: 12px; display: flex; gap: 8px; }
-  .btn-ghost {
-    padding: 5px 12px; font-size: 12px; border-radius: var(--radius-sm); cursor: pointer;
-    border: 1px solid var(--gray-200); background: var(--white); color: var(--gray-700);
-    font-family: inherit; transition: all 0.12s;
-  }
-  .btn-ghost:hover { background: var(--gray-50); }
-
-  /* ── Rubrics ── */
-  .eval-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow-sm); }
-  .eval-card + .eval-card { margin-top: 12px; }
-  .eval-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-  .eval-title-text { font-size: 15px; font-weight: 500; }
-  .badge {
-    font-size: 12px; font-weight: 500; padding: 3px 12px; border-radius: 99px;
-  }
-  .badge-green { background: var(--green-light); color: var(--green-dark); }
-  .badge-amber { background: var(--amber-light); color: #854F0B; }
-  .badge-red { background: var(--red-light); color: var(--red); }
-
-  .rubric-table { width: 100%; border-collapse: collapse; }
-  .rubric-table td { padding: 7px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; vertical-align: middle; }
-  .rubric-table tr:last-child td { border-bottom: none; }
-  .rubric-label-col { color: var(--gray-700); width: 45%; }
-  .rubric-dots { display: flex; gap: 5px; }
-  .dot {
-    width: 11px; height: 11px; border-radius: 50%;
-    background: var(--gray-100); border: 1px solid var(--gray-200);
-  }
-  .dot.filled { background: var(--green); border-color: var(--green); }
-  .dot.partial { background: var(--amber); border-color: var(--amber); }
-  .eval-comment {
-    margin-top: 10px; padding: 9px 13px;
-    background: var(--gray-50); border-radius: var(--radius-sm);
-    font-size: 13px; color: var(--gray-700); border-left: 3px solid var(--gray-200);
-  }
-
-  /* ── Competencies ── */
-  .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
-  .comp-item { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius); padding: 1rem; }
-  .comp-name { font-size: 13px; color: var(--gray-700); margin-bottom: 8px; }
-  .comp-bar-bg { height: 6px; background: var(--gray-100); border-radius: 99px; overflow: hidden; }
-  .comp-bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
-  .comp-pct { font-size: 12px; font-weight: 500; margin-top: 5px; }
-
-  /* ── Goals ── */
-  .goal-item {
-    display: flex; align-items: flex-start; gap: 12px;
-    background: var(--white); border: 1px solid var(--gray-100);
-    border-radius: var(--radius); padding: 1rem; box-shadow: var(--shadow-sm);
-  }
-  .goal-item + .goal-item { margin-top: 10px; }
-  .goal-dot {
-    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .gdot-inner { width: 9px; height: 9px; border-radius: 50%; }
-  .gs-done { background: var(--green-light); }
-  .gs-done .gdot-inner { background: var(--green); }
-  .gs-prog { background: var(--amber-light); }
-  .gs-prog .gdot-inner { background: var(--amber); }
-  .gs-pend { background: var(--gray-100); }
-  .gs-pend .gdot-inner { background: var(--gray-200); }
-  .goal-text { font-size: 14px; color: var(--gray-900); line-height: 1.55; }
-  .goal-date { font-size: 12px; color: var(--gray-400); margin-top: 3px; }
-
-  /* ── Modal ── */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.3);
-    display: flex; align-items: center; justify-content: center; z-index: 200;
-    opacity: 0; pointer-events: none; transition: opacity 0.2s;
-  }
-  .modal-overlay.open { opacity: 1; pointer-events: all; }
-  .modal {
-    background: var(--white); border-radius: var(--radius); padding: 1.75rem;
-    width: 100%; max-width: 480px; box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-    transform: translateY(8px); transition: transform 0.2s;
-  }
-  .modal-overlay.open .modal { transform: translateY(0); }
-  .modal-title { font-size: 17px; font-weight: 500; margin-bottom: 1.25rem; }
-  .form-group { margin-bottom: 1rem; }
-  .form-label { font-size: 13px; color: var(--gray-700); margin-bottom: 5px; display: block; }
-  .form-input, .form-select, .form-textarea {
-    width: 100%; padding: 8px 12px; font-size: 14px; font-family: inherit;
-    border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
-    background: var(--white); color: var(--gray-900); transition: border-color 0.15s;
-  }
-  .form-input:focus, .form-select:focus, .form-textarea:focus {
-    outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
-  }
-  .form-textarea { min-height: 90px; resize: vertical; }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1.25rem; }
-
-  /* ── Toast ── */
-  .toast {
-    position: fixed; bottom: 1.5rem; right: 1.5rem;
-    background: var(--gray-900); color: white; padding: 10px 18px;
-    border-radius: var(--radius-sm); font-size: 14px; z-index: 300;
-    transform: translateY(8px); opacity: 0; transition: all 0.25s; pointer-events: none;
-  }
-  .toast.show { transform: translateY(0); opacity: 1; }
-
-  /* ── Print ── */
-  @media print {
-    .site-header, .sidebar, .header-actions, .section-action, .btn-ghost, .add-card, .modal-overlay { display: none !important; }
-    .layout { display: block; }
-    .main { max-width: 100%; padding: 1rem; }
-    .tab-panel { display: block !important; }
-  }
-
-  /* ── Responsive ── */
-  @media (max-width: 700px) {
-    .layout { grid-template-columns: 1fr; }
-    .sidebar { display: none; }
-    .main { padding: 1rem; }
-    .artifact-grid { grid-template-columns: 1fr 1fr; }
-  }
-</style>
+<script>
+  (function () {
+    try {
+      var user = JSON.parse(localStorage.getItem('eportfolio_session') || 'null');
+      if (!user || !user.email) {
+        window.location.replace('auth.html');
+      }
+    } catch (e) {
+      window.location.replace('auth.html');
+    }
+  })();
+</script>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <!-- Header -->
 <header class="site-header">
-  <div class="logo">e-Portfolio <span>Φοιτητικός Ψηφιακός Φάκελος</span></div>
-  <div class="header-actions">
-    <button class="btn-sm" onclick="window.print()">🖨 Εκτύπωση</button>
-    <button class="btn-sm" onclick="exportData()">📥 Εξαγωγή</button>
-    <button class="btn-sm primary" onclick="openModal('artifact')">+ Προσθήκη</button>
+  <div class="logo-wrap">
+    <button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Μενού">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="logo">e-Portfolio <span>Φοιτητικός Ψηφιακός Φάκελος</span></div>
   </div>
+  <div id="headerActionsRoot"></div>
 </header>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
 <div class="layout">
 
@@ -334,34 +39,38 @@
   <aside class="sidebar">
     <div class="student-profile">
       <div class="avatar-wrap">
-        <div class="avatar" id="avatarInitials">ΜΠ</div>
+        <div class="avatar" id="avatarInitials">ΧΡ</div>
         <div class="avatar-edit" onclick="editProfile()" title="Επεξεργασία">✏</div>
       </div>
-      <div class="profile-name" id="profileName">Μαρία Παπαδοπούλου</div>
-      <div class="profile-dept" id="profileDept">Εκπαιδευτική Τεχνολογία</div>
-      <div class="profile-am" id="profileAM">ΑΜ: 20211042 · 6ο Εξάμηνο</div>
+      <div class="profile-name" id="profileName">Νέος Χρήστης</div>
+      <div class="profile-dept" id="profileDept">Πρόσθεσε τα στοιχεία σου</div>
+      <div class="profile-am" id="profileAM">ΑΜ: - · Εξάμηνο: -</div>
       <div class="progress-wrap">
-        <div class="progress-label"><span>Ολοκλήρωση</span><span id="progressPct">68%</span></div>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:68%"></div></div>
+        <div class="progress-label"><span>Ολοκλήρωση</span><span id="progressPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
       </div>
     </div>
 
     <div class="nav-group">
       <div class="nav-group-label">Ενότητες</div>
-      <button class="nav-item active" onclick="showPage('tekmiria',this)">
+      <button class="nav-item active" onclick="showPage('dashboard',this)">
+        <span class="nav-icon">🏠</span> Αρχική
+      </button>
+      <button class="nav-item" onclick="showPage('tekmiria',this)">
         <span class="nav-icon">📁</span> Τεκμήρια
-        <span class="nav-badge" id="badge-tekmiria">5</span>
+        <span class="nav-badge" id="badge-tekmiria">0</span>
       </button>
       <button class="nav-item" onclick="showPage('anastoxasmos',this)">
         <span class="nav-icon">✍</span> Αναστοχασμός
-        <span class="nav-badge" id="badge-anastoxasmos">2</span>
+        <span class="nav-badge" id="badge-anastoxasmos">0</span>
       </button>
       <button class="nav-item" onclick="showPage('axiologisi',this)">
         <span class="nav-icon">📊</span> Αξιολόγηση
+        <span class="nav-badge" id="badge-axiologisi">0</span>
       </button>
       <button class="nav-item" onclick="showPage('stoxoi',this)">
         <span class="nav-icon">🎯</span> Στόχοι
-        <span class="nav-badge" id="badge-stoxoi">5</span>
+        <span class="nav-badge" id="badge-stoxoi">0</span>
       </button>
     </div>
 
@@ -375,19 +84,113 @@
     <div class="sidebar-footer">
       <div class="nav-group-label" style="margin-bottom:8px">Σύνοψη</div>
       <div class="completeness-grid">
-        <div class="comp-mini"><div class="comp-mini-num" id="countArtifacts">5</div><div class="comp-mini-lbl">Τεκμήρια</div></div>
-        <div class="comp-mini"><div class="comp-mini-num" id="countRef">2</div><div class="comp-mini-lbl">Αναστοχασμοί</div></div>
-        <div class="comp-mini"><div class="comp-mini-num" id="countGoals">5</div><div class="comp-mini-lbl">Στόχοι</div></div>
-        <div class="comp-mini"><div class="comp-mini-num" id="countDone">2</div><div class="comp-mini-lbl">Ολοκληρώθηκαν</div></div>
+        <div class="comp-mini"><div class="comp-mini-num" id="countArtifacts">0</div><div class="comp-mini-lbl">Τεκμήρια</div></div>
+        <div class="comp-mini"><div class="comp-mini-num" id="countRef">0</div><div class="comp-mini-lbl">Αναστοχασμοί</div></div>
+        <div class="comp-mini"><div class="comp-mini-num" id="countGoals">0</div><div class="comp-mini-lbl">Στόχοι</div></div>
+        <div class="comp-mini"><div class="comp-mini-num" id="countDone">0</div><div class="comp-mini-lbl">Ολοκληρώθηκαν</div></div>
       </div>
+      <button class="btn-sm" onclick="logout()" style="width:100%;margin-top:10px">Αποσύνδεση</button>
     </div>
   </aside>
 
   <!-- Main -->
   <main class="main">
 
+    <!-- PAGE: Αρχική / Dashboard -->
+    <div id="page-dashboard" class="tab-panel active-page">
+      <div class="page-title">Αρχική</div>
+      <div class="page-subtitle">Καλωσόρισες, <span id="dash-name">Φοιτητή</span> 👋</div>
+
+      <!-- Top: ring + stats -->
+      <div class="dash-top">
+        <div class="dash-ring-wrap">
+          <svg class="dash-ring-svg" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50"/>
+            <circle class="ring-fill" id="dashRingCircle" cx="60" cy="60" r="50"
+              style="stroke-dasharray:314;stroke-dashoffset:314"/>
+          </svg>
+          <div class="dash-ring-label">
+            <div class="dash-ring-pct" id="dashPct">0%</div>
+            <div class="dash-ring-sub">Ολοκλήρωση</div>
+          </div>
+        </div>
+        <div class="dash-stats-grid">
+          <div class="dash-stat" onclick="showPage('tekmiria',document.querySelector('[onclick*=tekmiria]'))">
+            <div class="dash-stat-num" id="dstat-arts">0</div>
+            <div class="dash-stat-lbl">Τεκμήρια</div>
+          </div>
+          <div class="dash-stat" onclick="showPage('anastoxasmos',document.querySelector('[onclick*=anastoxasmos]'))">
+            <div class="dash-stat-num" id="dstat-refs">0</div>
+            <div class="dash-stat-lbl">Αναστοχασμοί</div>
+          </div>
+          <div class="dash-stat" onclick="showPage('stoxoi',document.querySelector('[onclick*=stoxoi]'))">
+            <div class="dash-stat-num" id="dstat-goals">0</div>
+            <div class="dash-stat-lbl">Στόχοι</div>
+          </div>
+          <div class="dash-stat" onclick="showPage('axiologisi',document.querySelector('[onclick*=axiologisi]'))">
+            <div class="dash-stat-num" id="dstat-evals">0</div>
+            <div class="dash-stat-lbl">Αξιολογήσεις</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="section-head" style="margin-top:1.75rem">
+        <div class="section-title">Γρήγορες Ενέργειες</div>
+      </div>
+      <div class="quick-actions">
+        <button class="quick-action" onclick="openModal('artifact')">
+          <span class="qa-icon">📁</span><span>Νέο Τεκμήριο</span>
+        </button>
+        <button class="quick-action" onclick="openModal('reflection')">
+          <span class="qa-icon">✍</span><span>Νέος Αναστοχασμός</span>
+        </button>
+        <button class="quick-action" onclick="openModal('goal')">
+          <span class="qa-icon">🎯</span><span>Νέος Στόχος</span>
+        </button>
+        <button class="quick-action" onclick="openModal('eval')">
+          <span class="qa-icon">📊</span><span>Νέα Αξιολόγηση</span>
+        </button>
+      </div>
+
+      <!-- Onboarding checklist -->
+      <div id="onboarding-wrap">
+        <div class="section-head" style="margin-top:1.75rem">
+          <div class="section-title">Ξεκίνα το e-Portfolio σου</div>
+        </div>
+        <div class="onboarding-list">
+          <div class="ob-item" id="ob-profile">
+            <div class="ob-dot"></div>
+            <div class="ob-text">Συμπλήρωσε το <strong>Προφίλ</strong> σου (τμήμα, ΑΜ)</div>
+            <button class="btn-sm ob-btn" onclick="editProfile()">Άνοιγμα</button>
+          </div>
+          <div class="ob-item" id="ob-artifact">
+            <div class="ob-dot"></div>
+            <div class="ob-text">Πρόσθεσε το πρώτο σου <strong>Τεκμήριο</strong></div>
+            <button class="btn-sm ob-btn" onclick="openModal('artifact')">Προσθήκη</button>
+          </div>
+          <div class="ob-item" id="ob-reflection">
+            <div class="ob-dot"></div>
+            <div class="ob-text">Γράψε τον πρώτο σου <strong>Αναστοχασμό</strong></div>
+            <button class="btn-sm ob-btn" onclick="openModal('reflection')">Γράψε</button>
+          </div>
+          <div class="ob-item" id="ob-goal">
+            <div class="ob-dot"></div>
+            <div class="ob-text">Όρισε έναν <strong>Μαθησιακό Στόχο</strong></div>
+            <button class="btn-sm ob-btn" onclick="openModal('goal')">Ορισμός</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent activity -->
+      <div class="section-head" style="margin-top:1.75rem">
+        <div class="section-title">Πρόσφατη Δραστηριότητα</div>
+      </div>
+      <div id="recent-activity"></div>
+    </div>
+
     <!-- PAGE: Τεκμήρια -->
-    <div id="page-tekmiria" class="tab-panel active-page">
+    <div id="page-tekmiria" class="tab-panel">
       <div class="page-title">Τεκμήρια</div>
       <div class="page-subtitle">Συλλογή ακαδημαϊκών εργασιών, υλικών πρακτικής και ψηφιακών δημιουργιών</div>
 
@@ -396,24 +199,6 @@
         <button class="section-action" onclick="openModal('artifact')">+ Προσθήκη</button>
       </div>
       <div class="artifact-grid" id="grid-academic">
-        <div class="artifact-card">
-          <div class="artifact-icon icon-pdf">📄</div>
-          <div class="artifact-name">Εργασία: Θεωρίες Μάθησης</div>
-          <div class="artifact-meta">Μάρτιος 2025 · PDF · 24 σελ.</div>
-          <span class="artifact-tag">Ακαδημαϊκή</span>
-        </div>
-        <div class="artifact-card">
-          <div class="artifact-icon icon-doc">📝</div>
-          <div class="artifact-name">Παρουσίαση: ΤΝ στην Εκπαίδευση</div>
-          <div class="artifact-meta">Φεβρουάριος 2025 · PPTX</div>
-          <span class="artifact-tag">Παρουσίαση</span>
-        </div>
-        <div class="artifact-card">
-          <div class="artifact-icon icon-pdf">📄</div>
-          <div class="artifact-name">Ερευνητική Πρόταση</div>
-          <div class="artifact-meta">Ιανουάριος 2025 · PDF · 12 σελ.</div>
-          <span class="artifact-tag">Έρευνα</span>
-        </div>
         <button class="add-card" onclick="openModal('artifact')">
           <span class="plus">+</span>
           <span>Νέο τεκμήριο</span>
@@ -425,18 +210,17 @@
         <button class="section-action" onclick="openModal('artifact')">+ Προσθήκη</button>
       </div>
       <div class="artifact-grid" id="grid-practice">
-        <div class="artifact-card">
-          <div class="artifact-icon icon-vid">🎥</div>
-          <div class="artifact-name">Βίντεο: Διδασκαλία σε Τάξη</div>
-          <div class="artifact-meta">Απρίλιος 2025 · MP4 · 8 λεπτά</div>
-          <span class="artifact-tag">Πρακτική</span>
-        </div>
-        <div class="artifact-card">
-          <div class="artifact-icon icon-lnk">🔗</div>
-          <div class="artifact-name">Ψηφιακό Μάθημα Moodle</div>
-          <div class="artifact-meta">Φεβρουάριος 2025 · Σύνδεσμος</div>
-          <span class="artifact-tag">Ψηφιακό</span>
-        </div>
+        <button class="add-card" onclick="openModal('artifact')">
+          <span class="plus">+</span>
+          <span>Νέο τεκμήριο</span>
+        </button>
+      </div>
+
+      <div class="section-head">
+        <div class="section-title">Ψηφιακές Δημιουργίες & Πολυμέσα</div>
+        <button class="section-action" onclick="openModal('artifact')">+ Προσθήκη</button>
+      </div>
+      <div class="artifact-grid" id="grid-digital">
         <button class="add-card" onclick="openModal('artifact')">
           <span class="plus">+</span>
           <span>Νέο τεκμήριο</span>
@@ -454,42 +238,7 @@
         <button class="section-action" onclick="openModal('reflection')">+ Νέος αναστοχασμός</button>
       </div>
 
-      <div id="reflection-list">
-        <div class="ref-card">
-          <div class="ref-header">
-            <div class="ref-title-text">Αναστοχασμός: Πρακτική Άσκηση — Εβδομάδα 4</div>
-            <div class="ref-date">2 Απρ 2025</div>
-          </div>
-          <div class="ref-body">Κατά τη διάρκεια της διδασκαλίας στη Β΄ Γυμνασίου, συνειδητοποίησα ότι η ομαδική εργασία απαιτεί σαφέστερες οδηγίες από αυτές που είχα σχεδιάσει αρχικά. Η ανατροφοδότηση των μαθητών ήταν πολύτιμη και με βοήθησε να κατανοήσω καλύτερα τις ανάγκες τους.</div>
-          <div class="ref-prompt">Ερώτηση-οδηγός: Τι θα έκανα διαφορετικά και γιατί;</div>
-          <div class="ref-tags">
-            <span class="ref-tag">Διαχείριση τάξης</span>
-            <span class="ref-tag">Συνεργατική μάθηση</span>
-            <span class="ref-tag">Αυτοαξιολόγηση</span>
-          </div>
-          <div class="ref-actions">
-            <button class="btn-ghost">✏ Επεξεργασία</button>
-            <button class="btn-ghost">🔗 Σύνδεση τεκμηρίου</button>
-          </div>
-        </div>
-
-        <div class="ref-card">
-          <div class="ref-header">
-            <div class="ref-title-text">Αναστοχασμός: Θεωρίες Μάθησης — Vygotsky</div>
-            <div class="ref-date">18 Μαρ 2025</div>
-          </div>
-          <div class="ref-body">Η μελέτη της κοινωνικο-πολιτισμικής θεωρίας με οδήγησε να αναθεωρήσω πώς αντιλαμβάνομαι τον ρόλο μου ως εκπαιδευτικός. Η έννοια της Ζώνης Επικείμενης Ανάπτυξης (ΖΕΑ) έχει άμεσες εφαρμογές στη διαφοροποιημένη διδασκαλία.</div>
-          <div class="ref-prompt">Ερώτηση-οδηγός: Πώς συνδέεται αυτό με τη μελλοντική μου πρακτική;</div>
-          <div class="ref-tags">
-            <span class="ref-tag">Θεωρία μάθησης</span>
-            <span class="ref-tag">Επαγγελματική ταυτότητα</span>
-          </div>
-          <div class="ref-actions">
-            <button class="btn-ghost">✏ Επεξεργασία</button>
-            <button class="btn-ghost">🔗 Σύνδεση τεκμηρίου</button>
-          </div>
-        </div>
-      </div>
+      <div id="reflection-list"></div>
 
       <div class="section-head" style="margin-top:2rem">
         <div class="section-title">Ερωτήσεις-Οδηγοί Αναστοχασμού</div>
@@ -506,41 +255,49 @@
     <!-- PAGE: Αξιολόγηση -->
     <div id="page-axiologisi" class="tab-panel">
       <div class="page-title">Αξιολόγηση</div>
-      <div class="page-subtitle">Ρουμπρίκες, ανατροφοδότηση και ανάπτυξη ικανοτήτων</div>
+      <div class="page-subtitle">Ρουμπρίκες Bloom, ανατροφοδότηση και ανάπτυξη ικανοτήτων</div>
 
+      <!-- Bloom reference -->
       <div class="section-head">
+        <div class="section-title">Πλαίσιο Αναφοράς — Ταξινομία Bloom</div>
+      </div>
+      <div class="bloom-pyramid-wrap">
+        <div class="bloom-level bl-6"><span class="bl-num">6</span><span class="bl-name">Αξιολόγηση</span><span class="bl-hint">Κρίνω, υπερασπίζομαι, συγκρίνω</span></div>
+        <div class="bloom-level bl-5"><span class="bl-num">5</span><span class="bl-name">Σύνθεση</span><span class="bl-hint">Σχεδιάζω, δημιουργώ, οργανώνω</span></div>
+        <div class="bloom-level bl-4"><span class="bl-num">4</span><span class="bl-name">Ανάλυση</span><span class="bl-hint">Διακρίνω, αποδομώ, εξηγώ</span></div>
+        <div class="bloom-level bl-3"><span class="bl-num">3</span><span class="bl-name">Εφαρμογή</span><span class="bl-hint">Χρησιμοποιώ, εκτελώ, υλοποιώ</span></div>
+        <div class="bloom-level bl-2"><span class="bl-num">2</span><span class="bl-name">Κατανόηση</span><span class="bl-hint">Ερμηνεύω, παραφράζω, περιγράφω</span></div>
+        <div class="bloom-level bl-1"><span class="bl-num">1</span><span class="bl-name">Γνώση</span><span class="bl-hint">Θυμάμαι, αναγνωρίζω, ονομάζω</span></div>
+      </div>
+
+      <div class="section-head" style="margin-top:2rem">
         <div class="section-title">Επίδοση ανά Ικανότητα</div>
       </div>
-      <div class="comp-grid">
+      <div class="comp-grid" id="comp-grid">
         <div class="comp-item">
-          <div class="comp-name">Σχεδιασμός μαθήματος</div>
-          <div class="comp-bar-bg"><div class="comp-bar-fill" style="width:80%;background:var(--green);"></div></div>
-          <div class="comp-pct" style="color:var(--green)">80%</div>
+          <div class="comp-name">Θεωρητική Γνώση</div>
+          <div class="comp-bar-bg"><div class="comp-bar-fill" id="bar-c1" style="width:0%;background:var(--gray-200)"></div></div>
+          <div class="comp-pct" id="pct-c1">—</div>
         </div>
         <div class="comp-item">
-          <div class="comp-name">Ψηφιακές δεξιότητες</div>
-          <div class="comp-bar-bg"><div class="comp-bar-fill" style="width:90%;background:var(--green);"></div></div>
-          <div class="comp-pct" style="color:var(--green)">90%</div>
+          <div class="comp-name">Πρακτική Εφαρμογή</div>
+          <div class="comp-bar-bg"><div class="comp-bar-fill" id="bar-c2" style="width:0%;background:var(--gray-200)"></div></div>
+          <div class="comp-pct" id="pct-c2">—</div>
         </div>
         <div class="comp-item">
-          <div class="comp-name">Αξιολόγηση μαθητών</div>
-          <div class="comp-bar-bg"><div class="comp-bar-fill" style="width:60%;background:var(--amber);"></div></div>
-          <div class="comp-pct" style="color:var(--amber)">60%</div>
+          <div class="comp-name">Αναλυτική Σκέψη</div>
+          <div class="comp-bar-bg"><div class="comp-bar-fill" id="bar-c3" style="width:0%;background:var(--gray-200)"></div></div>
+          <div class="comp-pct" id="pct-c3">—</div>
         </div>
         <div class="comp-item">
-          <div class="comp-name">Διαχείριση τάξης</div>
-          <div class="comp-bar-bg"><div class="comp-bar-fill" style="width:55%;background:var(--amber);"></div></div>
-          <div class="comp-pct" style="color:var(--amber)">55%</div>
+          <div class="comp-name">Κριτική Ικανότητα</div>
+          <div class="comp-bar-bg"><div class="comp-bar-fill" id="bar-c4" style="width:0%;background:var(--gray-200)"></div></div>
+          <div class="comp-pct" id="pct-c4">—</div>
         </div>
         <div class="comp-item">
-          <div class="comp-name">Συνεργασία & επικοινωνία</div>
-          <div class="comp-bar-bg"><div class="comp-bar-fill" style="width:75%;background:var(--green);"></div></div>
-          <div class="comp-pct" style="color:var(--green)">75%</div>
-        </div>
-        <div class="comp-item">
-          <div class="comp-name">Κριτική σκέψη</div>
-          <div class="comp-bar-bg"><div class="comp-bar-fill" style="width:70%;background:var(--green);"></div></div>
-          <div class="comp-pct" style="color:var(--green)">70%</div>
+          <div class="comp-name">Αναστοχαστικότητα</div>
+          <div class="comp-bar-bg"><div class="comp-bar-fill" id="bar-reflect" style="width:0%;background:var(--gray-200)"></div></div>
+          <div class="comp-pct" id="pct-reflect">—</div>
         </div>
       </div>
 
@@ -549,55 +306,7 @@
         <button class="section-action" onclick="openModal('eval')">+ Νέα αξιολόγηση</button>
       </div>
 
-      <div class="eval-card">
-        <div class="eval-top">
-          <div class="eval-title-text">Εργασία: Θεωρίες Μάθησης</div>
-          <span class="badge badge-green">Άριστα</span>
-        </div>
-        <table class="rubric-table">
-          <tr>
-            <td class="rubric-label-col">Κριτική ανάλυση</td>
-            <td><div class="rubric-dots"><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div></div></td>
-            <td style="color:var(--gray-400);font-size:12px;padding-left:12px">4/5</td>
-          </tr>
-          <tr>
-            <td class="rubric-label-col">Ακαδημαϊκές πηγές</td>
-            <td><div class="rubric-dots"><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div></div></td>
-            <td style="color:var(--gray-400);font-size:12px;padding-left:12px">5/5</td>
-          </tr>
-          <tr>
-            <td class="rubric-label-col">Δομή & παρουσίαση</td>
-            <td><div class="rubric-dots"><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot partial"></div><div class="dot"></div></div></td>
-            <td style="color:var(--gray-400);font-size:12px;padding-left:12px">3.5/5</td>
-          </tr>
-        </table>
-        <div class="eval-comment">Σχόλιο αξιολογητή: Εξαιρετική κριτική σύνδεση θεωρίας και πρακτικής. Η δομή θα μπορούσε να βελτιωθεί με πιο σαφείς μεταβάσεις μεταξύ ενοτήτων.</div>
-      </div>
-
-      <div class="eval-card">
-        <div class="eval-top">
-          <div class="eval-title-text">Βίντεο Διδασκαλίας — Πρακτική Εβδ. 4</div>
-          <span class="badge badge-amber">Καλά</span>
-        </div>
-        <table class="rubric-table">
-          <tr>
-            <td class="rubric-label-col">Εφαρμογή στρατηγικών</td>
-            <td><div class="rubric-dots"><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div><div class="dot"></div></div></td>
-            <td style="color:var(--gray-400);font-size:12px;padding-left:12px">3/5</td>
-          </tr>
-          <tr>
-            <td class="rubric-label-col">Εμπλοκή μαθητών</td>
-            <td><div class="rubric-dots"><div class="dot filled"></div><div class="dot filled"></div><div class="dot partial"></div><div class="dot"></div><div class="dot"></div></div></td>
-            <td style="color:var(--gray-400);font-size:12px;padding-left:12px">2.5/5</td>
-          </tr>
-          <tr>
-            <td class="rubric-label-col">Διαχείριση χρόνου</td>
-            <td><div class="rubric-dots"><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div></div></td>
-            <td style="color:var(--gray-400);font-size:12px;padding-left:12px">4/5</td>
-          </tr>
-        </table>
-        <div class="eval-comment">Σχόλιο αξιολογητή: Καλή διαχείριση χρόνου. Εστιάστε στην αύξηση της ενεργητικής εμπλοκής μαθητών — δοκιμάστε τεχνικές ερωτήσεων ανώτερης τάξης.</div>
-      </div>
+      <div id="eval-list"></div>
     </div>
 
     <!-- PAGE: Στόχοι -->
@@ -609,43 +318,7 @@
         <div class="section-title">Στόχοι Εξαμήνου</div>
         <button class="section-action" onclick="openModal('goal')">+ Νέος στόχος</button>
       </div>
-      <div id="goal-list">
-        <div class="goal-item">
-          <div class="goal-dot gs-done"><div class="gdot-inner"></div></div>
-          <div>
-            <div class="goal-text">Αναπτύξω τουλάχιστον 3 ολοκληρωμένα σχέδια μαθήματος βασισμένα σε ποικίλες θεωρίες μάθησης</div>
-            <div class="goal-date">✓ Ολοκληρώθηκε · Μάρτιος 2025</div>
-          </div>
-        </div>
-        <div class="goal-item">
-          <div class="goal-dot gs-done"><div class="gdot-inner"></div></div>
-          <div>
-            <div class="goal-text">Ενσωματώσω ψηφιακά εργαλεία (LMS, quiz apps) στη διδακτική μου πράξη</div>
-            <div class="goal-date">✓ Ολοκληρώθηκε · Φεβρουάριος 2025</div>
-          </div>
-        </div>
-        <div class="goal-item">
-          <div class="goal-dot gs-prog"><div class="gdot-inner"></div></div>
-          <div>
-            <div class="goal-text">Βελτιώσω τεχνικές διαφοροποιημένης διδασκαλίας για μαθητές με διαφορετικές ανάγκες</div>
-            <div class="goal-date">⏳ Σε εξέλιξη · Προθεσμία: Ιούνιος 2025</div>
-          </div>
-        </div>
-        <div class="goal-item">
-          <div class="goal-dot gs-prog"><div class="gdot-inner"></div></div>
-          <div>
-            <div class="goal-text">Αναπτύξω ένα ολοκληρωμένο σύστημα αξιολόγησης για τη δική μου τάξη</div>
-            <div class="goal-date">⏳ Σε εξέλιξη · Προθεσμία: Μάιος 2025</div>
-          </div>
-        </div>
-        <div class="goal-item">
-          <div class="goal-dot gs-pend"><div class="gdot-inner"></div></div>
-          <div>
-            <div class="goal-text">Συμμετάσχω σε επαγγελματική κοινότητα εκπαιδευτικών και συνεισφέρω ενεργά</div>
-            <div class="goal-date">○ Εκκρεμεί · Προθεσμία: Ιούνιος 2025</div>
-          </div>
-        </div>
-      </div>
+      <div id="goal-list"></div>
     </div>
 
     <!-- PAGE: Προφίλ -->
@@ -654,17 +327,18 @@
       <div class="page-subtitle">Προσωπικά στοιχεία και βιογραφικό σημείωμα</div>
       <div class="card">
         <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
-          <div class="avatar" style="width:64px;height:64px;font-size:20px;flex-shrink:0" id="profileAvatar2">ΜΠ</div>
+          <div class="avatar" style="width:64px;height:64px;font-size:20px;flex-shrink:0" id="profileAvatar2">ΧΡ</div>
           <div style="flex:1;min-width:200px">
-            <div style="font-size:18px;font-weight:500;margin-bottom:4px" id="pName2">Μαρία Παπαδοπούλου</div>
-            <div style="font-size:14px;color:var(--gray-400);margin-bottom:12px" id="pDept2">Τμήμα Εκπαιδευτικής Τεχνολογίας · ΑΜ: 20211042 · 6ο Εξάμηνο</div>
+            <div style="font-size:18px;font-weight:500;margin-bottom:4px" id="pName2">Νέος Χρήστης</div>
+            <div style="font-size:14px;color:var(--gray-400);margin-bottom:12px" id="pDept2">Πρόσθεσε τμήμα, ΑΜ και εξάμηνο</div>
             <div style="font-size:14px;color:var(--gray-700);line-height:1.7" id="pBio">
-              Φοιτήτρια εκπαιδευτικής τεχνολογίας με ενδιαφέρον στην ψηφιακή μάθηση, τη διαφοροποιημένη διδασκαλία και την ενσωμάτωση της τεχνολογίας στην εκπαιδευτική πράξη. Στόχος μου είναι να δημιουργήσω συμπεριληπτικά και δυναμικά μαθησιακά περιβάλλοντα.
+              Συμπλήρωσε το βιογραφικό σου σημείωμα.
             </div>
           </div>
         </div>
         <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--gray-100);display:flex;gap:8px">
           <button class="btn-sm primary" onclick="editProfile()">✏ Επεξεργασία προφίλ</button>
+          <button class="btn-sm" onclick="logout()">Αποσύνδεση</button>
         </div>
       </div>
     </div>
@@ -678,7 +352,7 @@
     <div class="modal-title">Προσθήκη Τεκμηρίου</div>
     <div class="form-group">
       <label class="form-label">Τίτλος τεκμηρίου</label>
-      <input type="text" class="form-input" id="art-title" placeholder="π.χ. Εργασία: Θεωρίες Μάθησης">
+      <input type="text" class="form-input" id="art-title" placeholder="Τίτλος τεκμηρίου">
     </div>
     <div class="form-group">
       <label class="form-label">Κατηγορία</label>
@@ -703,6 +377,24 @@
       <label class="form-label">Ημερομηνία</label>
       <input type="date" class="form-input" id="art-date">
     </div>
+    <div class="form-group">
+      <label class="form-label">Μάθημα / Διδακτική Ενότητα</label>
+      <input type="text" class="form-input" id="art-course" placeholder="π.χ. Ψηφιακές Τεχνολογίες στην Εκπαίδευση">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Περιγραφή (προαιρετικό)</label>
+      <textarea class="form-textarea" id="art-desc" placeholder="Σύντομη περιγραφή — τι δείχνει αυτό το τεκμήριο..." style="min-height:60px"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ικανότητες που αναπτύσσονται</label>
+      <div class="comp-checks">
+        <label class="comp-check-item"><input type="checkbox" value="c1"> Θεωρητική Γνώση</label>
+        <label class="comp-check-item"><input type="checkbox" value="c2"> Πρακτική Εφαρμογή</label>
+        <label class="comp-check-item"><input type="checkbox" value="c3"> Αναλυτική Σκέψη</label>
+        <label class="comp-check-item"><input type="checkbox" value="c4"> Κριτική Ικανότητα</label>
+        <label class="comp-check-item"><input type="checkbox" value="reflect"> Αναστοχαστικότητα</label>
+      </div>
+    </div>
     <div class="modal-actions">
       <button class="btn-sm" onclick="closeModal('artifact')">Ακύρωση</button>
       <button class="btn-sm primary" onclick="saveArtifact()">Αποθήκευση</button>
@@ -716,19 +408,31 @@
     <div class="modal-title">Νέος Αναστοχασμός</div>
     <div class="form-group">
       <label class="form-label">Τίτλος</label>
-      <input type="text" class="form-input" id="ref-title-in" placeholder="π.χ. Αναστοχασμός: Πρακτική Εβδομάδα 5">
+      <input type="text" class="form-input" id="ref-title-in" placeholder="Τίτλος αναστοχασμού">
     </div>
     <div class="form-group">
       <label class="form-label">Ερώτηση-οδηγός (προαιρετικό)</label>
-      <input type="text" class="form-input" id="ref-prompt-in" placeholder="π.χ. Τι θα άλλαζα και γιατί;">
+      <input type="text" class="form-input" id="ref-prompt-in" placeholder="Ερώτηση-οδηγός">
     </div>
     <div class="form-group">
       <label class="form-label">Κείμενο αναστοχασμού</label>
       <textarea class="form-textarea" id="ref-body-in" placeholder="Γράψε τις σκέψεις σου..."></textarea>
     </div>
     <div class="form-group">
+      <label class="form-label">Βάθος αναστοχασμού</label>
+      <select class="form-select" id="ref-depth-in">
+        <option value="descriptive">Περιγραφικός — Τι έγινε;</option>
+        <option value="analytical">Αναλυτικός — Γιατί έγινε / Τι σημαίνει;</option>
+        <option value="critical">Κριτικός — Πώς αλλάζει η αντίληψή μου;</option>
+      </select>
+    </div>
+    <div class="form-group">
       <label class="form-label">Ετικέτες (χωρισμένες με κόμμα)</label>
-      <input type="text" class="form-input" id="ref-tags-in" placeholder="π.χ. Διαχείριση τάξης, Αξιολόγηση">
+      <input type="text" class="form-input" id="ref-tags-in" placeholder="Ετικέτες">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Σύνδεση με τεκμήριο (προαιρετικό)</label>
+      <input type="text" class="form-input" id="ref-artifact-in" placeholder="Τίτλος σχετικού τεκμηρίου...">
     </div>
     <div class="modal-actions">
       <button class="btn-sm" onclick="closeModal('reflection')">Ακύρωση</button>
@@ -767,22 +471,55 @@
 <!-- Modal: Αξιολόγηση -->
 <div class="modal-overlay" id="modal-eval">
   <div class="modal">
-    <div class="modal-title">Νέα Αξιολόγηση</div>
+    <div class="modal-title">Νέα Αξιολόγηση Ρουμπρίκας</div>
     <div class="form-group">
-      <label class="form-label">Τίτλος εργασίας/τεκμηρίου</label>
-      <input type="text" class="form-input" id="eval-title-in" placeholder="π.χ. Βίντεο Διδασκαλίας">
+      <label class="form-label">Τίτλος εργασίας / τεκμηρίου</label>
+      <input type="text" class="form-input" id="eval-title-in" placeholder="Τίτλος εργασίας ή τεκμηρίου">
     </div>
     <div class="form-group">
-      <label class="form-label">Συνολική βαθμολογία</label>
-      <select class="form-select" id="eval-grade-in">
-        <option value="green">Άριστα</option>
-        <option value="amber">Καλά</option>
-        <option value="red">Χρειάζεται βελτίωση</option>
-      </select>
+      <label class="form-label">Κριτήρια Bloom &nbsp;<span style="font-weight:400;color:var(--gray-400)">(1=Αρχάριος · 2=Βασικός · 3=Ικανός · 4=Άριστος)</span></label>
+      <div class="rubric-criteria-grid">
+        <div class="rct-row">
+          <span class="rct-label">Θεωρητική Γνώση</span>
+          <select class="form-select rct-select" id="eval-c1">
+            <option value="1">1 — Αρχάριος</option>
+            <option value="2">2 — Βασικός</option>
+            <option value="3" selected>3 — Ικανός</option>
+            <option value="4">4 — Άριστος</option>
+          </select>
+        </div>
+        <div class="rct-row">
+          <span class="rct-label">Πρακτική Εφαρμογή</span>
+          <select class="form-select rct-select" id="eval-c2">
+            <option value="1">1 — Αρχάριος</option>
+            <option value="2">2 — Βασικός</option>
+            <option value="3" selected>3 — Ικανός</option>
+            <option value="4">4 — Άριστος</option>
+          </select>
+        </div>
+        <div class="rct-row">
+          <span class="rct-label">Αναλυτική Σκέψη</span>
+          <select class="form-select rct-select" id="eval-c3">
+            <option value="1">1 — Αρχάριος</option>
+            <option value="2">2 — Βασικός</option>
+            <option value="3" selected>3 — Ικανός</option>
+            <option value="4">4 — Άριστος</option>
+          </select>
+        </div>
+        <div class="rct-row">
+          <span class="rct-label">Κριτική Ικανότητα</span>
+          <select class="form-select rct-select" id="eval-c4">
+            <option value="1">1 — Αρχάριος</option>
+            <option value="2">2 — Βασικός</option>
+            <option value="3" selected>3 — Ικανός</option>
+            <option value="4">4 — Άριστος</option>
+          </select>
+        </div>
+      </div>
     </div>
     <div class="form-group">
-      <label class="form-label">Σχόλιο αξιολογητή</label>
-      <textarea class="form-textarea" id="eval-comment-in" placeholder="Ανατροφοδότηση και παρατηρήσεις..."></textarea>
+      <label class="form-label">Σχόλιο αξιολογητή / ανατροφοδότηση</label>
+      <textarea class="form-textarea" id="eval-comment-in" placeholder="Παρατηρήσεις, δυνατά σημεία και προτάσεις βελτίωσης..."></textarea>
     </div>
     <div class="modal-actions">
       <button class="btn-sm" onclick="closeModal('eval')">Ακύρωση</button>
@@ -801,15 +538,15 @@
     </div>
     <div class="form-group">
       <label class="form-label">Τμήμα</label>
-      <input type="text" class="form-input" id="prof-dept" placeholder="π.χ. Εκπαιδευτική Τεχνολογία">
+      <input type="text" class="form-input" id="prof-dept" placeholder="Τμήμα">
     </div>
     <div class="form-group">
       <label class="form-label">Αριθμός Μητρώου</label>
-      <input type="text" class="form-input" id="prof-am" placeholder="π.χ. 20211042">
+      <input type="text" class="form-input" id="prof-am" placeholder="Αριθμός Μητρώου">
     </div>
     <div class="form-group">
       <label class="form-label">Εξάμηνο</label>
-      <input type="text" class="form-input" id="prof-sem" placeholder="π.χ. 6ο Εξάμηνο">
+      <input type="text" class="form-input" id="prof-sem" placeholder="Εξάμηνο">
     </div>
     <div class="form-group">
       <label class="form-label">Βιογραφικό σημείωμα</label>
@@ -824,189 +561,9 @@
 
 <div class="toast" id="toast"></div>
 
-<script>
-  const typeIcons = { pdf:'📄', doc:'📝', vid:'🎥', img:'🖼', lnk:'🔗' };
-  const typeClasses = { pdf:'icon-pdf', doc:'icon-doc', vid:'icon-vid', img:'icon-img', lnk:'icon-lnk' };
-
-  function showPage(id, btn) {
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active-page'));
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.getElementById('page-' + id).classList.add('active-page');
-    if (btn) btn.classList.add('active');
-  }
-
-  function openModal(type) {
-    if (type === 'artifact') document.getElementById('art-date').value = new Date().toISOString().split('T')[0];
-    if (type === 'goal') document.getElementById('goal-date-in').value = '';
-    document.getElementById('modal-' + type).classList.add('open');
-  }
-  function closeModal(type) {
-    document.getElementById('modal-' + type).classList.remove('open');
-  }
-  document.querySelectorAll('.modal-overlay').forEach(o => {
-    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
-  });
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2500);
-  }
-
-  function saveArtifact() {
-    const title = document.getElementById('art-title').value.trim();
-    if (!title) { alert('Συμπλήρωσε τον τίτλο'); return; }
-    const type = document.getElementById('art-type').value;
-    const cat = document.getElementById('art-cat').value;
-    const date = document.getElementById('art-date').value;
-    const grid = cat === 'practice' ? 'grid-practice' : 'grid-academic';
-    const g = document.getElementById(grid);
-    const card = document.createElement('div');
-    card.className = 'artifact-card';
-    card.innerHTML = `<div class="artifact-icon ${typeClasses[type]}">${typeIcons[type]}</div>
-      <div class="artifact-name">${title}</div>
-      <div class="artifact-meta">${date ? new Date(date).toLocaleDateString('el-GR',{month:'long',year:'numeric'}) : ''}</div>
-      <span class="artifact-tag">${cat === 'academic' ? 'Ακαδημαϊκή' : cat === 'practice' ? 'Πρακτική' : cat === 'digital' ? 'Ψηφιακό' : 'Άλλο'}</span>`;
-    g.insertBefore(card, g.lastElementChild);
-    updateCounts(); closeModal('artifact');
-    document.getElementById('art-title').value = '';
-    showToast('✓ Το τεκμήριο προστέθηκε');
-  }
-
-  function saveReflection() {
-    const title = document.getElementById('ref-title-in').value.trim();
-    const body = document.getElementById('ref-body-in').value.trim();
-    if (!title || !body) { alert('Συμπλήρωσε τίτλο και κείμενο'); return; }
-    const prompt = document.getElementById('ref-prompt-in').value.trim();
-    const tags = document.getElementById('ref-tags-in').value.split(',').map(t => t.trim()).filter(Boolean);
-    const list = document.getElementById('reflection-list');
-    const card = document.createElement('div');
-    card.className = 'ref-card';
-    const today = new Date().toLocaleDateString('el-GR', {day:'numeric', month:'short', year:'numeric'});
-    card.innerHTML = `<div class="ref-header"><div class="ref-title-text">${title}</div><div class="ref-date">${today}</div></div>
-      <div class="ref-body">${body}</div>
-      ${prompt ? `<div class="ref-prompt">Ερώτηση-οδηγός: ${prompt}</div>` : ''}
-      ${tags.length ? `<div class="ref-tags">${tags.map(t=>`<span class="ref-tag">${t}</span>`).join('')}</div>` : ''}
-      <div class="ref-actions"><button class="btn-ghost">✏ Επεξεργασία</button></div>`;
-    list.insertBefore(card, list.firstChild);
-    updateCounts(); closeModal('reflection');
-    ['ref-title-in','ref-body-in','ref-prompt-in','ref-tags-in'].forEach(id => document.getElementById(id).value = '');
-    showToast('✓ Ο αναστοχασμός καταχωρήθηκε');
-  }
-
-  function saveGoal() {
-    const text = document.getElementById('goal-text-in').value.trim();
-    if (!text) { alert('Συμπλήρωσε τον στόχο'); return; }
-    const status = document.getElementById('goal-status-in').value;
-    const date = document.getElementById('goal-date-in').value;
-    const list = document.getElementById('goal-list');
-    const item = document.createElement('div');
-    item.className = 'goal-item';
-    const statusLabel = { done:'✓ Ολοκληρώθηκε', prog:'⏳ Σε εξέλιξη', pend:'○ Εκκρεμεί' };
-    const dateStr = date ? new Date(date).toLocaleDateString('el-GR',{month:'long',year:'numeric'}) : '';
-    item.innerHTML = `<div class="goal-dot gs-${status}"><div class="gdot-inner"></div></div>
-      <div><div class="goal-text">${text}</div>
-      <div class="goal-date">${statusLabel[status]}${dateStr ? ' · Προθεσμία: ' + dateStr : ''}</div></div>`;
-    list.appendChild(item);
-    updateCounts(); closeModal('goal');
-    document.getElementById('goal-text-in').value = '';
-    showToast('✓ Ο στόχος προστέθηκε');
-  }
-
-  function saveEval() {
-    const title = document.getElementById('eval-title-in').value.trim();
-    if (!title) { alert('Συμπλήρωσε τον τίτλο'); return; }
-    const grade = document.getElementById('eval-grade-in').value;
-    const comment = document.getElementById('eval-comment-in').value.trim();
-    const gradeLabel = { green:'Άριστα', amber:'Καλά', red:'Χρειάζεται βελτίωση' };
-    const card = document.createElement('div');
-    card.className = 'eval-card';
-    card.innerHTML = `<div class="eval-top"><div class="eval-title-text">${title}</div>
-      <span class="badge badge-${grade}">${gradeLabel[grade]}</span></div>
-      ${comment ? `<div class="eval-comment">Σχόλιο αξιολογητή: ${comment}</div>` : ''}`;
-    document.querySelector('#page-axiologisi .eval-card').parentNode.appendChild(card);
-    closeModal('eval');
-    ['eval-title-in','eval-comment-in'].forEach(id => document.getElementById(id).value = '');
-    showToast('✓ Η αξιολόγηση καταχωρήθηκε');
-  }
-
-  function editProfile() {
-    document.getElementById('prof-name').value = document.getElementById('profileName').textContent;
-    document.getElementById('prof-dept').value = document.getElementById('profileDept').textContent;
-    const amSemText = document.getElementById('profileAM').textContent;
-    const amMatch = amSemText.match(/ΑΜ:\s*([^·]+)/);
-    const semMatch = amSemText.match(/·\s*(.+)$/);
-    document.getElementById('prof-am').value = amMatch ? amMatch[1].trim() : '';
-    document.getElementById('prof-sem').value = semMatch ? semMatch[1].trim() : '';
-    document.getElementById('prof-bio').value = document.getElementById('pBio').textContent.trim();
-    openModal('profile');
-  }
-
-  function saveProfile() {
-    const name = document.getElementById('prof-name').value.trim();
-    const dept = document.getElementById('prof-dept').value.trim();
-    const am = document.getElementById('prof-am').value.trim();
-    const sem = document.getElementById('prof-sem').value.trim();
-    const bio = document.getElementById('prof-bio').value.trim();
-    if (!name) { alert('Συμπλήρωσε το ονοματεπώνυμο'); return; }
-    const initials = name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
-    document.getElementById('profileName').textContent = name;
-    document.getElementById('profileDept').textContent = dept;
-    document.getElementById('profileAM').textContent = (am ? 'ΑΜ: ' + am : '') + (sem ? ' · ' + sem : '');
-    document.getElementById('avatarInitials').textContent = initials;
-    document.getElementById('profileAvatar2').textContent = initials;
-    document.getElementById('pName2').textContent = name;
-    document.getElementById('pDept2').textContent = dept + (am ? ' · ΑΜ: ' + am : '') + (sem ? ' · ' + sem : '');
-    if (bio) document.getElementById('pBio').textContent = bio;
-    closeModal('profile');
-    showToast('✓ Το προφίλ ενημερώθηκε');
-  }
-
-  function updateCounts() {
-    const arts = document.querySelectorAll('#grid-academic .artifact-card, #grid-practice .artifact-card').length;
-    const refs = document.querySelectorAll('#reflection-list .ref-card').length;
-    const goals = document.querySelectorAll('#goal-list .goal-item').length;
-    const done = document.querySelectorAll('#goal-list .gs-done').length;
-    document.getElementById('badge-tekmiria').textContent = arts;
-    document.getElementById('badge-anastoxasmos').textContent = refs;
-    document.getElementById('badge-stoxoi').textContent = goals;
-    document.getElementById('countArtifacts').textContent = arts;
-    document.getElementById('countRef').textContent = refs;
-    document.getElementById('countGoals').textContent = goals;
-    document.getElementById('countDone').textContent = done;
-    const safeGoals = goals || 1;
-    const pct = Math.round(Math.min(100, (arts / 6 * 40) + (refs / 4 * 30) + (done / safeGoals * 30)));
-    document.getElementById('progressPct').textContent = pct + '%';
-    document.getElementById('progressFill').style.width = pct + '%';
-  }
-
-  function exportData() {
-    const data = {
-      student: {
-        name: document.getElementById('profileName').textContent,
-        dept: document.getElementById('profileDept').textContent
-      },
-      artifacts: document.querySelectorAll('.artifact-card').length,
-      reflections: document.querySelectorAll('.ref-card').length,
-      goals: document.querySelectorAll('.goal-item').length,
-      exported: new Date().toLocaleString('el-GR')
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'eportfolio-export.json'; a.click();
-    showToast('✓ Εξαγωγή ολοκληρώθηκε');
-  }
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
-  });
-
-  updateCounts();
-</script>
-
-<style>
-  .tab-panel { display: none; }
-  .tab-panel.active-page { display: block; }
-</style>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" defer></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" defer></script>
+<script src="react-buttons.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>
