@@ -72,6 +72,9 @@
         <span class="nav-icon">🎯</span> Στόχοι
         <span class="nav-badge" id="badge-stoxoi">0</span>
       </button>
+      <button class="nav-item" onclick="showPage('timeline',this)">
+        <span class="nav-icon">📅</span> Χρονολόγιο
+      </button>
     </div>
 
     <div class="nav-group">
@@ -182,6 +185,14 @@
         </div>
       </div>
 
+      <!-- Deadline warnings -->
+      <div id="deadline-section" style="display:none;margin-top:1.75rem">
+        <div class="section-head">
+          <div class="section-title" style="color:var(--amber)">⚠ Στόχοι που χρειάζονται προσοχή</div>
+        </div>
+        <div id="deadline-list"></div>
+      </div>
+
       <!-- Recent activity -->
       <div class="section-head" style="margin-top:1.75rem">
         <div class="section-title">Πρόσφατη Δραστηριότητα</div>
@@ -193,6 +204,33 @@
     <div id="page-tekmiria" class="tab-panel">
       <div class="page-title">Τεκμήρια</div>
       <div class="page-subtitle">Συλλογή ακαδημαϊκών εργασιών, υλικών πρακτικής και ψηφιακών δημιουργιών</div>
+
+      <!-- Toolbar: search + filters + sort -->
+      <div class="tekmiria-toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="art-search" placeholder="Αναζήτηση τίτλου, μαθήματος..." oninput="filterArtifacts()">
+          <button class="search-clear" id="art-search-clear" onclick="clearSearch()" style="display:none">✕</button>
+        </div>
+        <select class="form-select sort-select" id="art-sort" onchange="filterArtifacts()">
+          <option value="newest">Νεότερα πρώτα</option>
+          <option value="oldest">Παλαιότερα πρώτα</option>
+          <option value="az">Α → Ω</option>
+          <option value="za">Ω → Α</option>
+        </select>
+      </div>
+      <div class="filter-pills" id="filter-pills">
+        <button class="fpill active" data-cat="all"    onclick="setCatFilter('all',this)">Όλα</button>
+        <button class="fpill"        data-cat="academic" onclick="setCatFilter('academic',this)">📚 Ακαδημαϊκά</button>
+        <button class="fpill"        data-cat="practice" onclick="setCatFilter('practice',this)">🔬 Πρακτική</button>
+        <button class="fpill"        data-cat="digital"  onclick="setCatFilter('digital',this)">💻 Ψηφιακά</button>
+        <button class="fpill"        data-cat="other"    onclick="setCatFilter('other',this)">📌 Άλλο</button>
+      </div>
+      <div id="no-results" class="empty-state" style="display:none">
+        <div class="es-icon">🔍</div>
+        <div class="es-text">Δεν βρέθηκαν τεκμήρια για αυτή την αναζήτηση.</div>
+        <button class="btn-sm" onclick="clearSearch()">Εκκαθάριση</button>
+      </div>
 
       <div class="section-head">
         <div class="section-title">Ακαδημαϊκές Εργασίες</div>
@@ -273,7 +311,9 @@
       <div class="section-head" style="margin-top:2rem">
         <div class="section-title">Επίδοση ανά Ικανότητα</div>
       </div>
-      <div class="comp-grid" id="comp-grid">
+      <div class="comp-radar-row">
+        <div id="radar-wrap" class="radar-wrap"></div>
+        <div class="comp-grid" id="comp-grid">
         <div class="comp-item">
           <div class="comp-name">Θεωρητική Γνώση</div>
           <div class="comp-bar-bg"><div class="comp-bar-fill" id="bar-c1" style="width:0%;background:var(--gray-200)"></div></div>
@@ -300,6 +340,7 @@
           <div class="comp-pct" id="pct-reflect">—</div>
         </div>
       </div>
+      </div><!-- end comp-radar-row -->
 
       <div class="section-head">
         <div class="section-title">Ρουμπρίκες ανά Τεκμήριο</div>
@@ -343,8 +384,24 @@
       </div>
     </div>
 
+    <!-- PAGE: Χρονολόγιο -->
+    <div id="page-timeline" class="tab-panel">
+      <div class="page-title">Χρονολόγιο</div>
+      <div class="page-subtitle">Χρονολογική ροή όλων των εγγραφών του portfolio σου</div>
+      <div class="tl-filter-row">
+        <button class="fpill active" data-ttype="all"         onclick="setTimelineFilter('all',this)">Όλα</button>
+        <button class="fpill"        data-ttype="artifacts"   onclick="setTimelineFilter('artifacts',this)">📁 Τεκμήρια</button>
+        <button class="fpill"        data-ttype="reflections" onclick="setTimelineFilter('reflections',this)">✍ Αναστοχασμοί</button>
+        <button class="fpill"        data-ttype="goals"       onclick="setTimelineFilter('goals',this)">🎯 Στόχοι</button>
+        <button class="fpill"        data-ttype="evals"       onclick="setTimelineFilter('evals',this)">📊 Αξιολογήσεις</button>
+      </div>
+      <div id="timeline-list"></div>
+    </div>
+
   </main>
 </div>
+
+<input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
 
 <!-- Modal: Τεκμήριο -->
 <div class="modal-overlay" id="modal-artifact">

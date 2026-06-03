@@ -261,7 +261,7 @@ function saveArtifact() {
     showToast('✓ Το τεκμήριο προστέθηκε');
   }
   setData('artifacts', arts);
-  renderArtifacts(); updateCounts(); renderDashboard();
+  renderArtifacts(); updateCounts(); renderTimeline(); renderDashboard();
   closeModal('artifact');
   ['art-title','art-course','art-desc'].forEach(id => document.getElementById(id).value='');
   document.querySelectorAll('#modal-artifact .comp-checks input').forEach(cb => cb.checked=false);
@@ -333,7 +333,7 @@ function saveReflection() {
     showToast('✓ Ο αναστοχασμός καταχωρήθηκε');
   }
   setData('reflections', refs);
-  renderReflections(); updateCounts(); updateCompetencyGrid(); renderDashboard();
+  renderReflections(); updateCounts(); updateCompetencyGrid(); updateRadarChart(); renderTimeline(); renderDashboard();
   closeModal('reflection');
   ['ref-title-in','ref-body-in','ref-prompt-in','ref-tags-in','ref-artifact-in'].forEach(id => document.getElementById(id).value='');
 }
@@ -394,7 +394,7 @@ function saveGoal() {
     showToast('✓ Ο στόχος προστέθηκε');
   }
   setData('goals', goals);
-  renderGoals(); updateCounts(); renderDashboard();
+  renderGoals(); updateCounts(); renderTimeline(); renderDashboard();
   closeModal('goal');
   document.getElementById('goal-text-in').value = '';
 }
@@ -469,7 +469,7 @@ function saveEval() {
     showToast('✓ Η αξιολόγηση καταχωρήθηκε');
   }
   setData('evals', evals);
-  renderEvals(); updateCounts(); updateCompetencyGrid(); renderDashboard();
+  renderEvals(); updateCounts(); updateCompetencyGrid(); updateRadarChart(); renderTimeline(); renderDashboard();
   closeModal('eval');
   document.getElementById('eval-title-in').value = '';
   document.getElementById('eval-comment-in').value = '';
@@ -594,6 +594,9 @@ function renderDashboard() {
   const ring = document.getElementById('dashRingCircle');
   if (ring) ring.style.strokeDashoffset = 314 * (1 - pct/100);
 
+  // Deadline warnings
+  renderDeadlineWarnings();
+
   // Recent activity
   const typeInfo = {
     artifacts:   { icon:'📁', sub: a => catLabels[a.cat]||'' },
@@ -640,6 +643,417 @@ function renderDashboard() {
   });
 }
 
+/* ══════════════════════════════════════════════════════
+   SEARCH / FILTER / SORT — Τεκμήρια
+   ══════════════════════════════════════════════════════ */
+let activeCatFilter = 'all';
+
+function setCatFilter(cat, btn) {
+  activeCatFilter = cat;
+  document.querySelectorAll('#filter-pills .fpill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterArtifacts();
+}
+
+function clearSearch() {
+  document.getElementById('art-search').value = '';
+  document.getElementById('art-search-clear').style.display = 'none';
+  filterArtifacts();
+}
+
+function filterArtifacts() {
+  const q     = (document.getElementById('art-search')?.value || '').toLowerCase().trim();
+  const sort  = document.getElementById('art-sort')?.value || 'newest';
+  const clearBtn = document.getElementById('art-search-clear');
+  if (clearBtn) clearBtn.style.display = q ? 'block' : 'none';
+
+  let arts = getData('artifacts');
+
+  // Category filter
+  if (activeCatFilter !== 'all') arts = arts.filter(a => a.cat === activeCatFilter);
+
+  // Text search
+  if (q) arts = arts.filter(a =>
+    (a.title||'').toLowerCase().includes(q) ||
+    (a.course||'').toLowerCase().includes(q) ||
+    (a.desc||'').toLowerCase().includes(q)
+  );
+
+  // Sort
+  arts = [...arts].sort((a, b) => {
+    if (sort === 'newest') return (b.date||'').localeCompare(a.date||'');
+    if (sort === 'oldest') return (a.date||'').localeCompare(b.date||'');
+    if (sort === 'az')     return (a.title||'').localeCompare(b.title||'', 'el');
+    if (sort === 'za')     return (b.title||'').localeCompare(a.title||'', 'el');
+    return 0;
+  });
+
+  // Re-render grids with filtered results
+  ['grid-academic','grid-practice','grid-digital'].forEach(gid => {
+    const g = document.getElementById(gid);
+    g.querySelectorAll('.artifact-card,.empty-section').forEach(c => c.remove());
+  });
+  arts.forEach(art => {
+    const gid = catGrids[art.cat]||'grid-academic';
+    const g   = document.getElementById(gid);
+    g.insertBefore(buildArtifactCard(art), g.querySelector('.add-card'));
+  });
+
+  // Show/hide no-results
+  const noRes = document.getElementById('no-results');
+  if (noRes) noRes.style.display = (q || activeCatFilter !== 'all') && arts.length === 0 ? 'flex' : 'none';
+}
+
+/* ══════════════════════════════════════════════════════
+   TIMELINE — Χρονολόγιο
+   ══════════════════════════════════════════════════════ */
+let tlFilter = 'all';
+
+function setTimelineFilter(type, btn) {
+  tlFilter = type;
+  document.querySelectorAll('.tl-filter-row .fpill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTimeline();
+}
+
+function renderTimeline() {
+  const list = document.getElementById('timeline-list');
+  if (!list) return;
+
+  const typeConf = {
+    artifacts:   { color:'var(--green)',      icon:'📁', label:'Τεκμήριο' },
+    reflections: { color:'#4A8FC4',           icon:'✍',  label:'Αναστοχασμός' },
+    goals:       { color:'var(--amber)',      icon:'🎯', label:'Στόχος' },
+    evals:       { color:'var(--green-dark)', icon:'📊', label:'Αξιολόγηση' }
+  };
+
+  let all = [
+    ...getData('artifacts').map(i   => ({ ...i, _type:'artifacts',   _date: i.date||i.created||'' })),
+    ...getData('reflections').map(i => ({ ...i, _type:'reflections', _date: i.created||'' })),
+    ...getData('goals').map(i       => ({ ...i, _type:'goals',       _date: i.date||'' })),
+    ...getData('evals').map(i       => ({ ...i, _type:'evals',       _date: '' }))
+  ].filter(i => tlFilter === 'all' || i._type === tlFilter)
+   .sort((a, b) => (b._date||'9999').localeCompare(a._date||'9999'));
+
+  if (!all.length) {
+    list.innerHTML = `<div class="empty-state"><div class="es-icon">📅</div><div class="es-text">Δεν υπάρχουν εγγραφές ακόμη.</div></div>`;
+    return;
+  }
+
+  // Group by month/year
+  const groups = {};
+  all.forEach(item => {
+    const d     = item._date ? new Date(item._date) : null;
+    const key   = d && !isNaN(d) ? d.toLocaleDateString('el-GR',{month:'long',year:'numeric'}) : 'Χωρίς ημερομηνία';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(item);
+  });
+
+  list.innerHTML = Object.entries(groups).map(([month, items]) => `
+    <div class="tl-month-group">
+      <div class="tl-month-label">${month}</div>
+      <div class="tl-entries">
+        ${items.map(item => {
+          const conf  = typeConf[item._type];
+          const label = item.title || item.text || '—';
+          const d     = item._date ? new Date(item._date) : null;
+          const day   = d && !isNaN(d) ? d.toLocaleDateString('el-GR',{day:'2-digit',month:'short'}) : '';
+          let detail  = '';
+          if (item._type==='artifacts')   detail = catLabels[item.cat]||'';
+          if (item._type==='reflections') detail = depthLabels[item.depth]||'';
+          if (item._type==='goals')       detail = ({done:'✓ Ολοκληρώθηκε',prog:'Σε εξέλιξη',pend:'Εκκρεμεί'})[item.status]||'';
+          if (item._type==='evals')       detail = 'Ρουμπρίκα Bloom';
+          return `
+            <div class="tl-entry">
+              <div class="tl-dot" style="background:${conf.color}"></div>
+              <div class="tl-card">
+                <div class="tl-card-head">
+                  <span class="tl-type-badge" style="background:${conf.color}22;color:${conf.color}">${conf.icon} ${conf.label}</span>
+                  <span class="tl-day">${day}</span>
+                </div>
+                <div class="tl-title">${label.slice(0,80)}${label.length>80?'…':''}</div>
+                ${detail ? `<div class="tl-detail">${detail}</div>` : ''}
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════════════
+   GOAL DEADLINE WARNINGS
+   ══════════════════════════════════════════════════════ */
+function renderDeadlineWarnings() {
+  const section  = document.getElementById('deadline-section');
+  const list     = document.getElementById('deadline-list');
+  if (!section || !list) return;
+
+  const today   = new Date(); today.setHours(0,0,0,0);
+  const in7     = new Date(today); in7.setDate(in7.getDate() + 7);
+
+  const warnings = getData('goals').filter(g => g.status !== 'done' && g.date).map(g => {
+    const d = new Date(g.date); d.setHours(0,0,0,0);
+    const diff = Math.round((d - today) / 86400000);
+    return { ...g, diff };
+  }).filter(g => g.diff <= 7).sort((a, b) => a.diff - b.diff);
+
+  if (!warnings.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+
+  list.innerHTML = warnings.map(g => {
+    const overdue = g.diff < 0;
+    const cls     = overdue ? 'dw-overdue' : g.diff <= 2 ? 'dw-urgent' : 'dw-soon';
+    const label   = overdue ? `Καθυστέρηση ${Math.abs(g.diff)} ημ.` : g.diff === 0 ? 'Σήμερα!' : `${g.diff} ημ. ακόμη`;
+    return `<div class="deadline-warn ${cls}">
+      <div class="dw-dot"></div>
+      <div class="dw-text">${g.text.slice(0,70)}${g.text.length>70?'…':''}</div>
+      <span class="dw-badge">${label}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════
+   SVG RADAR CHART — Ικανότητες
+   ══════════════════════════════════════════════════════ */
+function buildRadarChart(scores) {
+  // scores = [c1, c2, c3, c4, reflect] each 0-100
+  const cx = 100, cy = 100, r = 75;
+  const labels = ['Θεωρητική\nΓνώση','Πρακτική\nΕφαρμογή','Αναλυτική\nΣκέψη','Κριτική\nΙκανότητα','Αναστοχα-\nστικότητα'];
+  const n = 5;
+  const angle = i => (i * 2 * Math.PI / n) - Math.PI / 2;
+
+  const gridPoly = lvl => Array.from({length:n}, (_,i) => {
+    const a = angle(i), frac = lvl/4;
+    return `${cx + r*frac*Math.cos(a)},${cy + r*frac*Math.sin(a)}`;
+  }).join(' ');
+
+  const dataPoints = scores.map((s,i) => {
+    const a = angle(i), frac = (s/100);
+    return `${cx + r*frac*Math.cos(a)},${cy + r*frac*Math.sin(a)}`;
+  }).join(' ');
+
+  const axisLines = Array.from({length:n}, (_,i) => {
+    const a = angle(i);
+    return `<line x1="${cx}" y1="${cy}" x2="${cx+r*Math.cos(a)}" y2="${cy+r*Math.sin(a)}" stroke="var(--gray-200)" stroke-width="1"/>`;
+  }).join('');
+
+  const labelEls = labels.map((lbl, i) => {
+    const a = angle(i), dist = r + 20;
+    const x = cx + dist*Math.cos(a), y = cy + dist*Math.sin(a);
+    const anchor = Math.cos(a) > 0.1 ? 'start' : Math.cos(a) < -0.1 ? 'end' : 'middle';
+    const lines  = lbl.split('\n');
+    return `<text x="${x}" y="${y - (lines.length-1)*6}" text-anchor="${anchor}" font-size="9" fill="var(--gray-400)" font-family="DM Sans,sans-serif">
+      ${lines.map((l,j) => `<tspan x="${x}" dy="${j===0?0:12}">${l}</tspan>`).join('')}
+    </text>`;
+  }).join('');
+
+  return `<svg viewBox="0 0 200 200" width="200" height="200" style="overflow:visible">
+    ${[1,2,3,4].map(l => `<polygon points="${gridPoly(l)}" fill="none" stroke="var(--gray-200)" stroke-width="1"/>`).join('')}
+    ${axisLines}
+    <polygon points="${dataPoints}" fill="rgba(103,173,224,0.25)" stroke="#67ADE0" stroke-width="2"/>
+    ${scores.map((s,i) => {
+      const a = angle(i), frac = s/100;
+      return `<circle cx="${cx+r*frac*Math.cos(a)}" cy="${cy+r*frac*Math.sin(a)}" r="4" fill="#67ADE0"/>`;
+    }).join('')}
+    ${labelEls}
+  </svg>`;
+}
+
+function updateRadarChart() {
+  const wrap = document.getElementById('radar-wrap');
+  if (!wrap) return;
+  const evals = getData('evals');
+  const refs  = getData('reflections');
+
+  const compScore = key => {
+    const vals = evals.map(ev => Number((ev.criteria||{})[key]||0)).filter(v=>v>0);
+    return vals.length ? Math.round((vals.reduce((a,b)=>a+b,0)/vals.length/4)*100) : 0;
+  };
+  const scores = [compScore('c1'), compScore('c2'), compScore('c3'), compScore('c4'),
+                  Math.min(100, Math.round((refs.length/4)*100))];
+  wrap.innerHTML = buildRadarChart(scores);
+}
+
+/* ══════════════════════════════════════════════════════
+   IMPORT JSON
+   ══════════════════════════════════════════════════════ */
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const types = ['artifacts','reflections','goals','evals'];
+      let imported = 0;
+      types.forEach(t => {
+        if (Array.isArray(data[t]) && data[t].length > 0) {
+          setData(t, data[t]); imported += data[t].length;
+        }
+      });
+      if (imported === 0) { showToast('⚠ Δεν βρέθηκαν δεδομένα στο αρχείο'); return; }
+      initData();
+      showToast(`✓ Εισήχθησαν ${imported} εγγραφές`);
+    } catch { showToast('⚠ Μη έγκυρο αρχείο JSON'); }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ══════════════════════════════════════════════════════
+   EXPORT AS STANDALONE HTML PORTFOLIO
+   ══════════════════════════════════════════════════════ */
+function exportAsHTML() {
+  const user    = getSessionUser();
+  const profile = user ? loadUserProfile(user) : {};
+  const name    = profile.name || 'Φοιτητής';
+  const dept    = profile.dept || '';
+  const am      = profile.am  || '';
+  const sem     = profile.sem || '';
+  const bio     = profile.bio || '';
+  const arts    = getData('artifacts');
+  const refs    = getData('reflections');
+  const goals   = getData('goals');
+  const evals   = getData('evals');
+  const date    = new Date().toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric'});
+  const initials= name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+  const gradeLabel = { green:'Άριστα', amber:'Καλά', red:'Χρειάζεται βελτίωση' };
+  const depthLbl   = { descriptive:'Περιγραφικός', analytical:'Αναλυτικός', critical:'Κριτικός' };
+  const statusLbl  = { done:'✓ Ολοκληρώθηκε', prog:'⏳ Σε εξέλιξη', pend:'○ Εκκρεμεί' };
+
+  const html = `<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>e-Portfolio — ${name}</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#F5F5F2;color:#18181A;font-size:15px;line-height:1.6}
+.container{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem}
+.portfolio-header{background:#123C64;color:#fff;border-radius:14px;padding:2.5rem;margin-bottom:2rem;display:flex;gap:2rem;align-items:center;flex-wrap:wrap}
+.avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#67ADE0,#4A8FC4);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:500;flex-shrink:0}
+.hname{font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:4px}
+.hdept{color:rgba(255,255,255,0.7);font-size:14px;margin-bottom:6px}
+.hbio{color:rgba(255,255,255,0.65);font-size:13px;max-width:500px;line-height:1.6}
+.section{margin-bottom:2.5rem}
+.section-title{font-family:'DM Serif Display',serif;font-size:20px;color:#123C64;border-bottom:2px solid #67ADE0;padding-bottom:6px;margin-bottom:1rem}
+.art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.art-card{background:#fff;border:1px solid #EDEDE8;border-radius:10px;padding:1rem;box-shadow:0 1px 3px rgba(18,60,100,0.07)}
+.art-title{font-weight:500;font-size:14px;margin-bottom:4px}
+.art-course{font-size:11px;color:#4A8FC4;background:#E8F4FB;border-radius:4px;padding:2px 7px;display:inline-block;margin-bottom:6px}
+.art-meta{font-size:12px;color:#9D9D88}
+.art-tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#EDEDE8;color:#9D9D88;display:inline-block;margin-top:6px}
+.ref-card{background:#fff;border:1px solid #EDEDE8;border-radius:10px;padding:1.25rem;margin-bottom:10px;box-shadow:0 1px 3px rgba(18,60,100,0.07)}
+.ref-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ref-title{font-weight:500;font-size:15px}
+.ref-date{font-size:12px;color:#9D9D88}
+.ref-depth{font-size:11px;padding:2px 8px;border-radius:99px;background:#E8F4FB;color:#4A8FC4;display:inline-block;margin-left:8px}
+.ref-body{font-size:14px;color:#3A3A35;line-height:1.7}
+.eval-card{background:#fff;border:1px solid #EDEDE8;border-radius:10px;padding:1.25rem;margin-bottom:10px;box-shadow:0 1px 3px rgba(18,60,100,0.07)}
+.eval-title{font-weight:500;font-size:15px;margin-bottom:10px}
+.crit-row{display:flex;align-items:center;gap:12px;padding:5px 0;border-bottom:1px solid #EDEDE8;font-size:13px}
+.crit-row:last-child{border-bottom:none}
+.crit-name{width:160px;color:#3A3A35}
+.crit-dots{display:flex;gap:5px}
+.dot{width:12px;height:12px;border-radius:50%;background:#EDEDE8;border:1px solid #D5D5C8}
+.dot.f{background:#67ADE0;border-color:#67ADE0}
+.dot.p{background:#D4892A;border-color:#D4892A}
+.crit-lbl{font-size:11px;color:#9D9D88}
+.goal-item{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #EDEDE8;border-radius:10px;padding:1rem;margin-bottom:8px;box-shadow:0 1px 3px rgba(18,60,100,0.07)}
+.g-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;margin-top:2px}
+.gs-done{background:#E8F4FB}.gs-done .gi{background:#67ADE0}
+.gs-prog{background:#F7EDD8}.gs-prog .gi{background:#D4892A}
+.gs-pend{background:#EDEDE8}.gs-pend .gi{background:#9D9D88}
+.gi{width:8px;height:8px;border-radius:50%;margin:6px}
+.g-text{font-size:14px;color:#18181A}
+.g-stat{font-size:12px;color:#9D9D88;margin-top:2px}
+.footer{text-align:center;color:#9D9D88;font-size:12px;padding:2rem 0;border-top:1px solid #EDEDE8;margin-top:2rem}
+@media print{body{background:#fff}.portfolio-header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="portfolio-header">
+    <div class="avatar">${initials}</div>
+    <div>
+      <div class="hname">${name}</div>
+      <div class="hdept">${[dept, am?'ΑΜ: '+am:'', sem].filter(Boolean).join(' · ')}</div>
+      ${bio ? `<div class="hbio">${bio}</div>` : ''}
+    </div>
+  </div>
+
+  ${arts.length ? `
+  <div class="section">
+    <div class="section-title">📁 Τεκμήρια (${arts.length})</div>
+    <div class="art-grid">
+      ${arts.map(a => `
+      <div class="art-card">
+        <div class="art-title">${a.title}</div>
+        ${a.course ? `<div class="art-course">${a.course}</div>` : ''}
+        ${a.desc ? `<div class="art-meta" style="margin-bottom:4px">${a.desc.slice(0,80)}</div>` : ''}
+        <div class="art-meta">${a.date ? new Date(a.date).toLocaleDateString('el-GR',{month:'long',year:'numeric'}) : ''}</div>
+        <span class="art-tag">${catLabels[a.cat]||a.cat}</span>
+      </div>`).join('')}
+    </div>
+  </div>` : ''}
+
+  ${refs.length ? `
+  <div class="section">
+    <div class="section-title">✍ Αναστοχασμός (${refs.length})</div>
+    ${refs.map(r => `
+    <div class="ref-card">
+      <div class="ref-head">
+        <div class="ref-title">${r.title}<span class="ref-depth">${depthLbl[r.depth]||''}</span></div>
+        <div class="ref-date">${r.created ? new Date(r.created).toLocaleDateString('el-GR',{day:'numeric',month:'short',year:'numeric'}) : ''}</div>
+      </div>
+      <div class="ref-body">${r.body}</div>
+    </div>`).join('')}
+  </div>` : ''}
+
+  ${evals.length ? `
+  <div class="section">
+    <div class="section-title">📊 Αξιολογήσεις (${evals.length})</div>
+    ${evals.map(ev => {
+      const g = criteriaAvgGrade(ev.criteria||{});
+      return `<div class="eval-card">
+        <div class="eval-title">${ev.title} — <span style="color:${g==='green'?'#67ADE0':g==='amber'?'#D4892A':'#A32D2D'}">${gradeLabel[g]}</span></div>
+        ${Object.entries(ev.criteria||{}).map(([k,v]) => {
+          const val = Number(v);
+          const dots = [1,2,3,4].map(i=>`<div class="dot${i<=val?(val>=3?' f':' p'):''}"></div>`).join('');
+          return `<div class="crit-row"><div class="crit-name">${criteriaNames[k]||k}</div><div class="crit-dots">${dots}</div><div class="crit-lbl">${levelLabels[val]||''}</div></div>`;
+        }).join('')}
+        ${ev.comment ? `<div style="margin-top:8px;font-size:13px;color:#9D9D88;font-style:italic">${ev.comment}</div>` : ''}
+      </div>`;
+    }).join('')}
+  </div>` : ''}
+
+  ${goals.length ? `
+  <div class="section">
+    <div class="section-title">🎯 Μαθησιακοί Στόχοι (${goals.length})</div>
+    ${goals.map(g => `
+    <div class="goal-item">
+      <div class="g-dot gs-${g.status}"><div class="gi"></div></div>
+      <div><div class="g-text">${g.text}</div>
+      <div class="g-stat">${statusLbl[g.status]}${g.date?' · Προθεσμία: '+new Date(g.date).toLocaleDateString('el-GR',{month:'long',year:'numeric'}):''}</div></div>
+    </div>`).join('')}
+  </div>` : ''}
+
+  <div class="footer">e-Portfolio Φοιτητικός Ψηφιακός Φάκελος · Εξήχθη ${date}</div>
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `eportfolio-${name.replace(/\s+/g,'-')}.html`;
+  a.click();
+  showToast('✓ Το HTML portfolio εξήχθη');
+}
+
 /* ── Export ──────────────────────────────────────────── */
 function exportData() {
   const data = {
@@ -670,6 +1084,8 @@ function initData() {
   renderGoals();
   renderEvals();
   updateCompetencyGrid();
+  updateRadarChart();
+  renderTimeline();
   renderDashboard();
 }
 
