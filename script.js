@@ -672,16 +672,11 @@ function updateCounts() {
   set('countRef',          refs);
   set('countGoals',        goals.length);
   set('countDone',         done);
-  const pct = Math.round(Math.min(100, (arts/6*35)+(refs/4*25)+(done/(goals.length||1)*25)+(evals/4*15)));
-  set('progressPct', pct+'%');
-  const fill = document.getElementById('progressFill');
-  if (fill) fill.style.width = pct+'%';
-  return pct;
 }
 
 /* ── Dashboard ───────────────────────────────────────── */
 function renderDashboard() {
-  const pct  = updateCounts();
+  updateCounts();
   const arts  = getData('artifacts');
   const refs  = getData('reflections');
   const goals = getData('goals');
@@ -700,11 +695,6 @@ function renderDashboard() {
   set('dstat-refs',  refs.length);
   set('dstat-goals', goals.length);
   set('dstat-evals', evals.length);
-
-  // Progress ring
-  set('dashPct', pct+'%');
-  const ring = document.getElementById('dashRingCircle');
-  if (ring) ring.style.strokeDashoffset = 314 * (1 - pct/100);
 
   // Deadline warnings
   renderDeadlineWarnings();

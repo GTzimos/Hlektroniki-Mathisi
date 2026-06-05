@@ -45,10 +45,6 @@
       <div class="profile-name" id="profileName">Νέος Χρήστης</div>
       <div class="profile-dept" id="profileDept">Πρόσθεσε τα στοιχεία σου</div>
       <div class="profile-am" id="profileAM">ΑΜ: - · Εξάμηνο: -</div>
-      <div class="progress-wrap">
-        <div class="progress-label"><span>Ολοκλήρωση</span><span id="progressPct">0%</span></div>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-      </div>
     </div>
 
     <div class="nav-group">
@@ -104,36 +100,23 @@
       <div class="page-title">Αρχική</div>
       <div class="page-subtitle">Καλωσόρισες, <span id="dash-name">Φοιτητή</span> 👋</div>
 
-      <!-- Top: ring + stats -->
-      <div class="dash-top">
-        <div class="dash-ring-wrap">
-          <svg class="dash-ring-svg" viewBox="0 0 120 120">
-            <circle class="ring-bg" cx="60" cy="60" r="50"/>
-            <circle class="ring-fill" id="dashRingCircle" cx="60" cy="60" r="50"
-              style="stroke-dasharray:314;stroke-dashoffset:314"/>
-          </svg>
-          <div class="dash-ring-label">
-            <div class="dash-ring-pct" id="dashPct">0%</div>
-            <div class="dash-ring-sub">Ολοκλήρωση</div>
-          </div>
+      <!-- Stats grid -->
+      <div class="dash-stats-grid dash-stats-full">
+        <div class="dash-stat" onclick="showPage('tekmiria',document.querySelector('[onclick*=tekmiria]'))">
+          <div class="dash-stat-num" id="dstat-arts">0</div>
+          <div class="dash-stat-lbl">Τεκμήρια</div>
         </div>
-        <div class="dash-stats-grid">
-          <div class="dash-stat" onclick="showPage('tekmiria',document.querySelector('[onclick*=tekmiria]'))">
-            <div class="dash-stat-num" id="dstat-arts">0</div>
-            <div class="dash-stat-lbl">Τεκμήρια</div>
-          </div>
-          <div class="dash-stat" onclick="showPage('anastoxasmos',document.querySelector('[onclick*=anastoxasmos]'))">
-            <div class="dash-stat-num" id="dstat-refs">0</div>
-            <div class="dash-stat-lbl">Αναστοχασμοί</div>
-          </div>
-          <div class="dash-stat" onclick="showPage('stoxoi',document.querySelector('[onclick*=stoxoi]'))">
-            <div class="dash-stat-num" id="dstat-goals">0</div>
-            <div class="dash-stat-lbl">Στόχοι</div>
-          </div>
-          <div class="dash-stat" onclick="showPage('axiologisi',document.querySelector('[onclick*=axiologisi]'))">
-            <div class="dash-stat-num" id="dstat-evals">0</div>
-            <div class="dash-stat-lbl">Αξιολογήσεις</div>
-          </div>
+        <div class="dash-stat" onclick="showPage('anastoxasmos',document.querySelector('[onclick*=anastoxasmos]'))">
+          <div class="dash-stat-num" id="dstat-refs">0</div>
+          <div class="dash-stat-lbl">Αναστοχασμοί</div>
+        </div>
+        <div class="dash-stat" onclick="showPage('stoxoi',document.querySelector('[onclick*=stoxoi]'))">
+          <div class="dash-stat-num" id="dstat-goals">0</div>
+          <div class="dash-stat-lbl">Στόχοι</div>
+        </div>
+        <div class="dash-stat" onclick="showPage('axiologisi',document.querySelector('[onclick*=axiologisi]'))">
+          <div class="dash-stat-num" id="dstat-evals">0</div>
+          <div class="dash-stat-lbl">Αξιολογήσεις</div>
         </div>
       </div>
 
