@@ -176,9 +176,14 @@ function closeSidebar() {
 }
 
 /* ── Modals ──────────────────────────────────────────── */
-function openModal(type) {
-  if (type === 'artifact' && !currentEdit) document.getElementById('art-date').value = new Date().toISOString().split('T')[0];
-  if (type === 'goal'     && !currentEdit) document.getElementById('goal-date-in').value = '';
+function openModal(type, presetCat) {
+  if (type === 'artifact' && !currentEdit) {
+    document.getElementById('art-date').value = new Date().toISOString().split('T')[0];
+    // Pre-select category when opened from section button
+    if (presetCat) document.getElementById('art-cat').value = presetCat;
+    updateFileAccept();
+  }
+  if (type === 'goal' && !currentEdit) document.getElementById('goal-date-in').value = '';
   document.getElementById('modal-' + type).classList.add('open');
 }
 function closeModal(type) {
@@ -224,6 +229,59 @@ function deleteItem(type, id, label) {
   rerenderType(type);
   updateCounts(); updateCompetencyGrid(); renderDashboard();
   showUndoToast(label || 'Στοιχείο');
+}
+
+/* ── File accept filter (per artifact type) ─────────── */
+const fileAcceptMap = {
+  pdf: '.pdf,application/pdf',
+  doc: '.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.odp,.ods',
+  vid: '.mp4,.mov,.avi,.mkv,.webm,.m4v,.wmv,video/*',
+  img: '.jpg,.jpeg,.png,.gif,.webp,.bmp,.svg,image/*',
+  lnk: ''  // σύνδεσμοι δεν ανεβάζουν αρχείο
+};
+const fileDropHint = {
+  pdf: '📄 Επέλεξε αρχείο PDF',
+  doc: '📝 Επέλεξε DOCX · PPTX · XLSX · ODT',
+  vid: '🎥 Επέλεξε βίντεο: MP4 · MOV · AVI · MKV',
+  img: '🖼 Επέλεξε εικόνα: JPG · PNG · SVG · GIF',
+  lnk: ''
+};
+
+function updateFileAccept() {
+  const type     = document.getElementById('art-type')?.value || 'pdf';
+  const fileIn   = document.getElementById('art-file');
+  const dropArea = document.getElementById('file-drop-area');
+  const label    = document.getElementById('file-drop-label');
+  const group    = dropArea?.closest?.('.form-group');
+
+  if (type === 'lnk') {
+    // Σύνδεσμοι: κρύβουμε την επισύναψη
+    if (group) { group.style.opacity = '0.4'; group.style.pointerEvents = 'none'; }
+    if (label) label.textContent = '🔗 Οι σύνδεσμοι δεν χρειάζονται αρχείο';
+  } else {
+    if (group) { group.style.opacity = '1'; group.style.pointerEvents = 'auto'; }
+    if (label && !document.getElementById('file-preview')?.style.display?.includes('flex'))
+      label.textContent = fileDropHint[type] || '📎 Κλίκαρε για επιλογή αρχείου';
+    if (fileIn) fileIn.setAttribute('accept', fileAcceptMap[type] || '');
+  }
+}
+
+/* ── Section visibility (filter pills) ──────────────── */
+const sectionCatMap = {
+  all:      ['section-academic','section-practice','section-digital'],
+  academic: ['section-academic'],
+  practice: ['section-practice'],
+  digital:  ['section-digital'],
+  other:    ['section-academic'],
+};
+
+function updateSectionVisibility() {
+  const allSecs = ['section-academic','section-practice','section-digital'];
+  const visible = sectionCatMap[activeCatFilter] || allSecs;
+  allSecs.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = visible.includes(id) ? 'block' : 'none';
+  });
 }
 
 /* ── File attachment helpers ─────────────────────────── */
@@ -354,6 +412,7 @@ function editArtifact(id) {
   document.querySelectorAll('#modal-artifact .comp-checks input').forEach(cb => {
     cb.checked = (item.competencies||[]).includes(cb.value);
   });
+  updateFileAccept();
   document.getElementById('modal-artifact').classList.add('open');
 }
 
@@ -730,6 +789,7 @@ function setCatFilter(cat, btn) {
   activeCatFilter = cat;
   document.querySelectorAll('#filter-pills .fpill').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  updateSectionVisibility();
   filterArtifacts();
 }
 
@@ -780,6 +840,9 @@ function filterArtifacts() {
   // Show/hide no-results
   const noRes = document.getElementById('no-results');
   if (noRes) noRes.style.display = (q || activeCatFilter !== 'all') && arts.length === 0 ? 'flex' : 'none';
+
+  // Keep section visibility in sync
+  updateSectionVisibility();
 }
 
 /* ══════════════════════════════════════════════════════
@@ -1164,6 +1227,8 @@ function initData() {
   updateRadarChart();
   renderTimeline();
   renderDashboard();
+  updateSectionVisibility();
+  updateFileAccept();
 }
 
 initTheme();

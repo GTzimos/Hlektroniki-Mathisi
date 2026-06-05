@@ -232,37 +232,43 @@
         <button class="btn-sm" onclick="clearSearch()">Εκκαθάριση</button>
       </div>
 
-      <div class="section-head">
-        <div class="section-title">Ακαδημαϊκές Εργασίες</div>
-        <button class="section-action" onclick="openModal('artifact')">+ Προσθήκη</button>
-      </div>
-      <div class="artifact-grid" id="grid-academic">
-        <button class="add-card" onclick="openModal('artifact')">
-          <span class="plus">+</span>
-          <span>Νέο τεκμήριο</span>
-        </button>
-      </div>
-
-      <div class="section-head">
-        <div class="section-title">Πρακτική Άσκηση & Πεδίο</div>
-        <button class="section-action" onclick="openModal('artifact')">+ Προσθήκη</button>
-      </div>
-      <div class="artifact-grid" id="grid-practice">
-        <button class="add-card" onclick="openModal('artifact')">
-          <span class="plus">+</span>
-          <span>Νέο τεκμήριο</span>
-        </button>
+      <div id="section-academic">
+        <div class="section-head">
+          <div class="section-title">📚 Ακαδημαϊκές Εργασίες</div>
+          <button class="section-action" onclick="openModal('artifact','academic')">+ Προσθήκη</button>
+        </div>
+        <div class="artifact-grid" id="grid-academic">
+          <button class="add-card" onclick="openModal('artifact','academic')">
+            <span class="plus">+</span>
+            <span>Νέο τεκμήριο</span>
+          </button>
+        </div>
       </div>
 
-      <div class="section-head">
-        <div class="section-title">Ψηφιακές Δημιουργίες & Πολυμέσα</div>
-        <button class="section-action" onclick="openModal('artifact')">+ Προσθήκη</button>
+      <div id="section-practice">
+        <div class="section-head">
+          <div class="section-title">🔬 Πρακτική Άσκηση & Πεδίο</div>
+          <button class="section-action" onclick="openModal('artifact','practice')">+ Προσθήκη</button>
+        </div>
+        <div class="artifact-grid" id="grid-practice">
+          <button class="add-card" onclick="openModal('artifact','practice')">
+            <span class="plus">+</span>
+            <span>Νέο τεκμήριο</span>
+          </button>
+        </div>
       </div>
-      <div class="artifact-grid" id="grid-digital">
-        <button class="add-card" onclick="openModal('artifact')">
-          <span class="plus">+</span>
-          <span>Νέο τεκμήριο</span>
-        </button>
+
+      <div id="section-digital">
+        <div class="section-head">
+          <div class="section-title">💻 Ψηφιακές Δημιουργίες & Πολυμέσα</div>
+          <button class="section-action" onclick="openModal('artifact','digital')">+ Προσθήκη</button>
+        </div>
+        <div class="artifact-grid" id="grid-digital">
+          <button class="add-card" onclick="openModal('artifact','digital')">
+            <span class="plus">+</span>
+            <span>Νέο τεκμήριο</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -422,12 +428,12 @@
     </div>
     <div class="form-group">
       <label class="form-label">Τύπος αρχείου</label>
-      <select class="form-select" id="art-type">
+      <select class="form-select" id="art-type" onchange="updateFileAccept()">
         <option value="pdf">PDF</option>
         <option value="doc">Έγγραφο (DOCX/PPTX)</option>
         <option value="vid">Βίντεο</option>
         <option value="img">Εικόνα/Φωτογραφία</option>
-        <option value="lnk">Σύνδεσμος</option>
+        <option value="lnk">Σύνδεσμος (URL)</option>
       </select>
     </div>
     <div class="form-group">
