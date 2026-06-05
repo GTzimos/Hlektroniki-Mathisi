@@ -205,32 +205,6 @@
       <div class="page-title">Τεκμήρια</div>
       <div class="page-subtitle">Συλλογή ακαδημαϊκών εργασιών, υλικών πρακτικής και ψηφιακών δημιουργιών</div>
 
-      <!-- Toolbar: search + filters + sort -->
-      <div class="tekmiria-toolbar">
-        <div class="search-wrap">
-          <span class="search-icon">🔍</span>
-          <input type="text" class="search-input" id="art-search" placeholder="Αναζήτηση τίτλου, μαθήματος..." oninput="filterArtifacts()">
-          <button class="search-clear" id="art-search-clear" onclick="clearSearch()" style="display:none">✕</button>
-        </div>
-        <select class="form-select sort-select" id="art-sort" onchange="filterArtifacts()">
-          <option value="newest">Νεότερα πρώτα</option>
-          <option value="oldest">Παλαιότερα πρώτα</option>
-          <option value="az">Α → Ω</option>
-          <option value="za">Ω → Α</option>
-        </select>
-      </div>
-      <div class="filter-pills" id="filter-pills">
-        <button class="fpill active" data-cat="all"    onclick="setCatFilter('all',this)">Όλα</button>
-        <button class="fpill"        data-cat="academic" onclick="setCatFilter('academic',this)">📚 Ακαδημαϊκά</button>
-        <button class="fpill"        data-cat="practice" onclick="setCatFilter('practice',this)">🔬 Πρακτική</button>
-        <button class="fpill"        data-cat="digital"  onclick="setCatFilter('digital',this)">💻 Ψηφιακά</button>
-        <button class="fpill"        data-cat="other"    onclick="setCatFilter('other',this)">📌 Άλλο</button>
-      </div>
-      <div id="no-results" class="empty-state" style="display:none">
-        <div class="es-icon">🔍</div>
-        <div class="es-text">Δεν βρέθηκαν τεκμήρια για αυτή την αναζήτηση.</div>
-        <button class="btn-sm" onclick="clearSearch()">Εκκαθάριση</button>
-      </div>
 
       <div id="section-academic">
         <div class="section-head">
@@ -423,7 +397,6 @@
         <option value="academic">Ακαδημαϊκή Εργασία</option>
         <option value="practice">Πρακτική Άσκηση</option>
         <option value="digital">Ψηφιακό Υλικό</option>
-        <option value="other">Άλλο</option>
       </select>
     </div>
     <div class="form-group">
@@ -638,6 +611,5 @@
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" defer></script>
 <script src="react-buttons.js" defer></script>
 <script src="script.js" defer></script>
-<script src="xp-icons.js" defer></script>
 </body>
 </html>

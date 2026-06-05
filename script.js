@@ -2,17 +2,10 @@
    e-Portfolio — main script
    ═══════════════════════════════════════════════════════ */
 
-// typeIcons and typeClasses — overridden by xp-icons.js after load
 const typeIcons   = { pdf:'📄', doc:'📝', vid:'🎥', img:'🖼', lnk:'🔗' };
 const typeClasses = { pdf:'icon-pdf', doc:'icon-doc', vid:'icon-vid', img:'icon-img', lnk:'icon-lnk' };
-function getTypeIcon(type) {
-  return (window.XPIcons && window.XPIcons[type]) ? window.XPIcons[type] : (typeIcons[type] || '📄');
-}
-function getTypeClass(type) {
-  return (window.XPIcons && window.XPIcons[type]) ? 'icon-xp' : (typeClasses[type] || 'icon-pdf');
-}
-const catLabels   = { academic:'Ακαδημαϊκή', practice:'Πρακτική', digital:'Ψηφιακό', other:'Άλλο' };
-const catGrids    = { academic:'grid-academic', practice:'grid-practice', digital:'grid-digital', other:'grid-academic' };
+const catLabels   = { academic:'Ακαδημαϊκή', practice:'Πρακτική', digital:'Ψηφιακό' };
+const catGrids    = { academic:'grid-academic', practice:'grid-practice', digital:'grid-digital' };
 const depthLabels = { descriptive:'Περιγραφικός', analytical:'Αναλυτικός', critical:'Κριτικός' };
 const depthColors = { descriptive:'depth-desc', analytical:'depth-anal', critical:'depth-crit' };
 const compLabels  = { c1:'Θεωρητική Γνώση', c2:'Πρακτική Εφαρμογή', c3:'Αναλυτική Σκέψη', c4:'Κριτική Ικανότητα', reflect:'Αναστοχαστικότητα' };
@@ -266,24 +259,6 @@ function updateFileAccept() {
   }
 }
 
-/* ── Section visibility (filter pills) ──────────────── */
-const sectionCatMap = {
-  all:      ['section-academic','section-practice','section-digital'],
-  academic: ['section-academic'],
-  practice: ['section-practice'],
-  digital:  ['section-digital'],
-  other:    ['section-academic'],
-};
-
-function updateSectionVisibility() {
-  const allSecs = ['section-academic','section-practice','section-digital'];
-  const visible = sectionCatMap[activeCatFilter] || allSecs;
-  allSecs.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = visible.includes(id) ? 'block' : 'none';
-  });
-}
-
 /* ── File attachment helpers ─────────────────────────── */
 function handleFileSelect(event) {
   const file = event.target.files[0];
@@ -336,7 +311,7 @@ function buildArtifactCard(art) {
       <button class="card-btn-edit"  onclick="editArtifact('${art.id}')"  title="Επεξεργασία">✏</button>
       <button class="card-btn-del"   onclick="deleteItem('artifacts','${art.id}','Τεκμήριο')" title="Διαγραφή">✕</button>
     </div>
-    <div class="artifact-icon ${getTypeClass(art.type)}">${getTypeIcon(art.type)}</div>
+    <div class="artifact-icon ${typeClasses[art.type]||'icon-pdf'}">${typeIcons[art.type]||'📄'}</div>
     <div class="artifact-name">${art.title}</div>
     ${courseBadge}${descSnip}
     <div class="artifact-meta">${dateStr}</div>
@@ -392,7 +367,7 @@ function saveArtifact() {
   currentEdit = null; // ── BUG FIX: clear after every save ──
   selectedFileData = null;
 
-  renderArtifacts(); filterArtifacts(); updateCounts(); renderTimeline(); renderDashboard();
+  renderArtifacts(); updateCounts(); renderTimeline(); renderDashboard();
   closeModal('artifact');
   ['art-title','art-course','art-desc'].forEach(id => document.getElementById(id).value='');
   document.querySelectorAll('#modal-artifact .comp-checks input').forEach(cb => cb.checked=false);
@@ -781,71 +756,6 @@ function renderDashboard() {
 }
 
 /* ══════════════════════════════════════════════════════
-   SEARCH / FILTER / SORT — Τεκμήρια
-   ══════════════════════════════════════════════════════ */
-let activeCatFilter = 'all';
-
-function setCatFilter(cat, btn) {
-  activeCatFilter = cat;
-  document.querySelectorAll('#filter-pills .fpill').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  updateSectionVisibility();
-  filterArtifacts();
-}
-
-function clearSearch() {
-  document.getElementById('art-search').value = '';
-  document.getElementById('art-search-clear').style.display = 'none';
-  filterArtifacts();
-}
-
-function filterArtifacts() {
-  const q     = (document.getElementById('art-search')?.value || '').toLowerCase().trim();
-  const sort  = document.getElementById('art-sort')?.value || 'newest';
-  const clearBtn = document.getElementById('art-search-clear');
-  if (clearBtn) clearBtn.style.display = q ? 'block' : 'none';
-
-  let arts = getData('artifacts');
-
-  // Category filter
-  if (activeCatFilter !== 'all') arts = arts.filter(a => a.cat === activeCatFilter);
-
-  // Text search
-  if (q) arts = arts.filter(a =>
-    (a.title||'').toLowerCase().includes(q) ||
-    (a.course||'').toLowerCase().includes(q) ||
-    (a.desc||'').toLowerCase().includes(q)
-  );
-
-  // Sort
-  arts = [...arts].sort((a, b) => {
-    if (sort === 'newest') return (b.date||'').localeCompare(a.date||'');
-    if (sort === 'oldest') return (a.date||'').localeCompare(b.date||'');
-    if (sort === 'az')     return (a.title||'').localeCompare(b.title||'', 'el');
-    if (sort === 'za')     return (b.title||'').localeCompare(a.title||'', 'el');
-    return 0;
-  });
-
-  // Re-render grids with filtered results
-  ['grid-academic','grid-practice','grid-digital'].forEach(gid => {
-    const g = document.getElementById(gid);
-    g.querySelectorAll('.artifact-card,.empty-section').forEach(c => c.remove());
-  });
-  arts.forEach(art => {
-    const gid = catGrids[art.cat]||'grid-academic';
-    const g   = document.getElementById(gid);
-    g.insertBefore(buildArtifactCard(art), g.querySelector('.add-card'));
-  });
-
-  // Show/hide no-results
-  const noRes = document.getElementById('no-results');
-  if (noRes) noRes.style.display = (q || activeCatFilter !== 'all') && arts.length === 0 ? 'flex' : 'none';
-
-  // Keep section visibility in sync
-  updateSectionVisibility();
-}
-
-/* ══════════════════════════════════════════════════════
    TIMELINE — Χρονολόγιο
    ══════════════════════════════════════════════════════ */
 let tlFilter = 'all';
@@ -1227,8 +1137,6 @@ function initData() {
   updateRadarChart();
   renderTimeline();
   renderDashboard();
-  updateSectionVisibility();
-  updateFileAccept();
 }
 
 initTheme();
