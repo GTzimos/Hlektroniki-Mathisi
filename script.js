@@ -16,9 +16,21 @@ const AUTH_SESSION_KEY = 'eportfolio_session';
 let defaultProfile = null;
 
 /* ── Edit / Delete state ─────────────────────────────── */
-let currentEdit  = null;   // { type, id }
-let lastDeleted  = null;   // { type, item }
-let undoTimer    = null;
+let currentEdit     = null;   // { type, id }
+let lastDeleted     = null;   // { type, item }
+let undoTimer       = null;
+let selectedFileData= null;   // { name, size, type, data }
+
+/* ── Date helper — dd/mm/yyyy ────────────────────────── */
+function fmtDate(str, opts) {
+  if (!str) return '';
+  // YYYY-MM-DD from <input type="date"> — parse as local to avoid UTC shift
+  const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const d   = iso ? new Date(+iso[1], +iso[2]-1, +iso[3])
+                  : new Date(str);
+  if (isNaN(d)) return '';
+  return d.toLocaleDateString('el-GR', opts || { day:'2-digit', month:'2-digit', year:'numeric' });
+}
 
 /* ── Storage helpers ─────────────────────────────────── */
 function storageKey(type) {
@@ -207,15 +219,53 @@ function deleteItem(type, id, label) {
   showUndoToast(label || 'Στοιχείο');
 }
 
+/* ── File attachment helpers ─────────────────────────── */
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('⚠ Το αρχείο υπερβαίνει τα 2 MB — επέλεξε μικρότερο αρχείο');
+    event.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    selectedFileData = { name: file.name, size: file.size, mimeType: file.type, data: e.target.result };
+    const preview = document.getElementById('file-preview');
+    const label   = document.getElementById('file-drop-label');
+    if (preview) {
+      preview.style.display = 'flex';
+      preview.innerHTML = `<span class="fpr-icon">📎</span>
+        <span class="fpr-name">${file.name}</span>
+        <span class="fpr-size">${(file.size/1024).toFixed(0)} KB</span>
+        <button class="fpr-remove" onclick="resetFileInput()" title="Αφαίρεση">✕</button>`;
+    }
+    if (label) label.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+function resetFileInput() {
+  selectedFileData = null;
+  const inp     = document.getElementById('art-file');
+  const preview = document.getElementById('file-preview');
+  const label   = document.getElementById('file-drop-label');
+  if (inp)     inp.value = '';
+  if (preview) { preview.style.display = 'none'; preview.innerHTML = ''; }
+  if (label)   label.style.display = 'block';
+}
+
 /* ── ARTIFACTS ───────────────────────────────────────── */
 function buildArtifactCard(art) {
   const card = document.createElement('div');
   card.className = 'artifact-card';
   card.dataset.id = art.id;
-  const dateStr    = art.date ? new Date(art.date).toLocaleDateString('el-GR',{month:'long',year:'numeric'}) : '';
+  const dateStr    = fmtDate(art.date);
   const compTags   = (art.competencies||[]).map(c=>`<span class="artifact-comp-tag">${compLabels[c]||c}</span>`).join('');
   const courseBadge= art.course ? `<div class="artifact-course">${art.course}</div>` : '';
   const descSnip   = art.desc   ? `<div class="artifact-desc">${art.desc.slice(0,80)}${art.desc.length>80?'…':''}</div>` : '';
+  const fileLink   = art.fileAttachment
+    ? `<a class="artifact-file-link" href="${art.fileAttachment.data}" download="${art.fileAttachment.name}" onclick="event.stopPropagation()">📎 ${art.fileAttachment.name}<span class="afl-size">${(art.fileAttachment.size/1024).toFixed(0)} KB</span></a>`
+    : '';
   card.innerHTML = `
     <div class="card-actions">
       <button class="card-btn-edit"  onclick="editArtifact('${art.id}')"  title="Επεξεργασία">✏</button>
@@ -226,7 +276,8 @@ function buildArtifactCard(art) {
     ${courseBadge}${descSnip}
     <div class="artifact-meta">${dateStr}</div>
     <span class="artifact-tag">${catLabels[art.cat]||art.cat}</span>
-    ${compTags ? `<div class="artifact-comp-tags">${compTags}</div>` : ''}`;
+    ${compTags ? `<div class="artifact-comp-tags">${compTags}</div>` : ''}
+    ${fileLink}`;
   return card;
 }
 function renderArtifacts() {
@@ -252,19 +303,36 @@ function saveArtifact() {
   const desc  = document.getElementById('art-desc').value.trim();
   const competencies = Array.from(document.querySelectorAll('#modal-artifact .comp-checks input:checked')).map(cb=>cb.value);
   const arts = getData('artifacts');
+  let msg = '✓ Το τεκμήριο προστέθηκε';
+
   if (currentEdit && currentEdit.type === 'artifacts') {
     const idx = arts.findIndex(a => a.id === currentEdit.id);
-    if (idx !== -1) arts[idx] = { ...arts[idx], title, type, cat, date, course, desc, competencies };
-    showToast('✓ Το τεκμήριο ενημερώθηκε');
+    if (idx !== -1) {
+      const fileAttachment = selectedFileData ? { ...selectedFileData } : (arts[idx].fileAttachment || null);
+      arts[idx] = { ...arts[idx], title, type, cat, date, course, desc, competencies, fileAttachment };
+    }
+    msg = '✓ Το τεκμήριο ενημερώθηκε';
   } else {
-    arts.push({ id:genId(), title, type, cat, date, course, desc, competencies });
-    showToast('✓ Το τεκμήριο προστέθηκε');
+    const fileAttachment = selectedFileData ? { ...selectedFileData } : null;
+    arts.push({ id:genId(), title, type, cat, date, course, desc, competencies, fileAttachment });
   }
-  setData('artifacts', arts);
-  renderArtifacts(); updateCounts(); renderTimeline(); renderDashboard();
+
+  try {
+    setData('artifacts', arts);
+  } catch(e) {
+    showToast('⚠ Ο αποθηκευτικός χώρος είναι γεμάτος. Δοκίμασε χωρίς αρχείο.');
+    return;
+  }
+
+  currentEdit = null; // ── BUG FIX: clear after every save ──
+  selectedFileData = null;
+
+  renderArtifacts(); filterArtifacts(); updateCounts(); renderTimeline(); renderDashboard();
   closeModal('artifact');
   ['art-title','art-course','art-desc'].forEach(id => document.getElementById(id).value='');
   document.querySelectorAll('#modal-artifact .comp-checks input').forEach(cb => cb.checked=false);
+  resetFileInput();
+  showToast(msg);
 }
 function editArtifact(id) {
   const item = getData('artifacts').find(i => i.id === id);
@@ -287,7 +355,7 @@ function buildReflectionCard(ref) {
   const card = document.createElement('div');
   card.className = 'ref-card';
   card.dataset.id = ref.id;
-  const dateStr    = ref.created ? new Date(ref.created).toLocaleDateString('el-GR',{day:'numeric',month:'short',year:'numeric'}) : '';
+  const dateStr    = fmtDate(ref.created);
   const depthBadge = ref.depth ? `<span class="ref-depth-badge ${depthColors[ref.depth]}">${depthLabels[ref.depth]}</span>` : '';
   const promptHtml = ref.prompt ? `<div class="ref-prompt">Ερώτηση-οδηγός: ${ref.prompt}</div>` : '';
   const tagsHtml   = (ref.tags||[]).length ? `<div class="ref-tags">${ref.tags.map(t=>`<span class="ref-tag">${t}</span>`).join('')}</div>` : '';
@@ -333,6 +401,7 @@ function saveReflection() {
     showToast('✓ Ο αναστοχασμός καταχωρήθηκε');
   }
   setData('reflections', refs);
+  currentEdit = null;
   renderReflections(); updateCounts(); updateCompetencyGrid(); updateRadarChart(); renderTimeline(); renderDashboard();
   closeModal('reflection');
   ['ref-title-in','ref-body-in','ref-prompt-in','ref-tags-in','ref-artifact-in'].forEach(id => document.getElementById(id).value='');
@@ -356,7 +425,7 @@ function buildGoalItem(goal) {
   item.className = 'goal-item';
   item.dataset.id = goal.id;
   const statusLabel = { done:'✓ Ολοκληρώθηκε', prog:'⏳ Σε εξέλιξη', pend:'○ Εκκρεμεί' };
-  const dateStr = goal.date ? new Date(goal.date).toLocaleDateString('el-GR',{month:'long',year:'numeric'}) : '';
+  const dateStr = fmtDate(goal.date);
   item.innerHTML = `
     <div class="goal-dot gs-${goal.status}"><div class="gdot-inner"></div></div>
     <div style="flex:1">
@@ -394,6 +463,7 @@ function saveGoal() {
     showToast('✓ Ο στόχος προστέθηκε');
   }
   setData('goals', goals);
+  currentEdit = null;
   renderGoals(); updateCounts(); renderTimeline(); renderDashboard();
   closeModal('goal');
   document.getElementById('goal-text-in').value = '';
@@ -469,6 +539,7 @@ function saveEval() {
     showToast('✓ Η αξιολόγηση καταχωρήθηκε');
   }
   setData('evals', evals);
+  currentEdit = null;
   renderEvals(); updateCounts(); updateCompetencyGrid(); updateRadarChart(); renderTimeline(); renderDashboard();
   closeModal('eval');
   document.getElementById('eval-title-in').value = '';
@@ -756,8 +827,7 @@ function renderTimeline() {
         ${items.map(item => {
           const conf  = typeConf[item._type];
           const label = item.title || item.text || '—';
-          const d     = item._date ? new Date(item._date) : null;
-          const day   = d && !isNaN(d) ? d.toLocaleDateString('el-GR',{day:'2-digit',month:'short'}) : '';
+          const day   = fmtDate(item._date, {day:'2-digit', month:'2-digit'});
           let detail  = '';
           if (item._type==='artifacts')   detail = catLabels[item.cat]||'';
           if (item._type==='reflections') detail = depthLabels[item.depth]||'';
