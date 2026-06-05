@@ -69,23 +69,7 @@
           className: 'btn-sm',
           onClick: function () { return onGlobal('exportData', function () {})(); }
         },
-        '📥 JSON'
-      ),
-      React.createElement(
-        MotionButton,
-        {
-          className: 'btn-sm',
-          onClick: function () { return onGlobal('exportAsHTML', function () {})(); }
-        },
-        '🌐 HTML'
-      ),
-      React.createElement(
-        MotionButton,
-        {
-          className: 'btn-sm',
-          onClick: function () { document.getElementById('import-file').click(); }
-        },
-        '📂 Import'
+        'JSON'
       ),
       React.createElement(
         MotionButton,
