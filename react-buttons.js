@@ -67,14 +67,6 @@
         MotionButton,
         {
           className: 'btn-sm',
-          onClick: function () { return window.print(); }
-        },
-        '🖨 Εκτύπωση'
-      ),
-      React.createElement(
-        MotionButton,
-        {
-          className: 'btn-sm',
           onClick: function () { return onGlobal('exportData', function () {})(); }
         },
         '📥 JSON'
