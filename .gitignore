@@ -1,0 +1,32 @@
+# Database (runtime — δημιουργείται αυτόματα)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Background image (local asset)
+campus.jpg
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temp scripts (rewrite utilities)
+rewrite_history.py
+_msg_filter.py
+_env_filter.sh

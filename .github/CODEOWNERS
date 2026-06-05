@@ -1,0 +1,18 @@
+# CODEOWNERS — ορίζει ποιος είναι υπεύθυνος για κάθε τμήμα του κώδικα
+
+# Backend / Database
+server.py           @Karajohn-john
+*.db                @Karajohn-john
+auth-page.js        @Karajohn-john
+
+# UI / UX Design
+styles.css          @KimonasSimitsis
+auth.html           @KimonasSimitsis
+
+# Full Stack / Core
+index.html          @GTzimos
+script.js           @GTzimos
+react-buttons.js    @GTzimos
+
+# Global fallback
+*                   @GTzimos
