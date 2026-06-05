@@ -21,15 +21,24 @@ let lastDeleted     = null;   // { type, item }
 let undoTimer       = null;
 let selectedFileData= null;   // { name, size, type, data }
 
-/* ── Date helper — dd/mm/yyyy ────────────────────────── */
+/* ── Date helper — dd/mm/yyyy (explicit, no locale dependency) ── */
 function fmtDate(str, opts) {
   if (!str) return '';
-  // YYYY-MM-DD from <input type="date"> — parse as local to avoid UTC shift
+  // Extract YYYY-MM-DD from any ISO string (avoids UTC shift & locale issues)
   const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  const d   = iso ? new Date(+iso[1], +iso[2]-1, +iso[3])
-                  : new Date(str);
+  if (iso) {
+    // opts = {day,month} only → short form "dd/mm"
+    if (opts && !opts.year) return `${iso[3]}/${iso[2]}`;
+    return `${iso[3]}/${iso[2]}/${iso[1]}`;
+  }
+  // Fallback for non-ISO strings
+  const d = new Date(str);
   if (isNaN(d)) return '';
-  return d.toLocaleDateString('el-GR', opts || { day:'2-digit', month:'2-digit', year:'numeric' });
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yy = d.getFullYear();
+  if (opts && !opts.year) return `${dd}/${mm}`;
+  return `${dd}/${mm}/${yy}`;
 }
 
 /* ── Storage helpers ─────────────────────────────────── */
