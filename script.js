@@ -2,8 +2,15 @@
    e-Portfolio — main script
    ═══════════════════════════════════════════════════════ */
 
+// typeIcons and typeClasses — overridden by xp-icons.js after load
 const typeIcons   = { pdf:'📄', doc:'📝', vid:'🎥', img:'🖼', lnk:'🔗' };
 const typeClasses = { pdf:'icon-pdf', doc:'icon-doc', vid:'icon-vid', img:'icon-img', lnk:'icon-lnk' };
+function getTypeIcon(type) {
+  return (window.XPIcons && window.XPIcons[type]) ? window.XPIcons[type] : (typeIcons[type] || '📄');
+}
+function getTypeClass(type) {
+  return (window.XPIcons && window.XPIcons[type]) ? 'icon-xp' : (typeClasses[type] || 'icon-pdf');
+}
 const catLabels   = { academic:'Ακαδημαϊκή', practice:'Πρακτική', digital:'Ψηφιακό', other:'Άλλο' };
 const catGrids    = { academic:'grid-academic', practice:'grid-practice', digital:'grid-digital', other:'grid-academic' };
 const depthLabels = { descriptive:'Περιγραφικός', analytical:'Αναλυτικός', critical:'Κριτικός' };
@@ -271,7 +278,7 @@ function buildArtifactCard(art) {
       <button class="card-btn-edit"  onclick="editArtifact('${art.id}')"  title="Επεξεργασία">✏</button>
       <button class="card-btn-del"   onclick="deleteItem('artifacts','${art.id}','Τεκμήριο')" title="Διαγραφή">✕</button>
     </div>
-    <div class="artifact-icon ${typeClasses[art.type]||'icon-pdf'}">${typeIcons[art.type]||'📄'}</div>
+    <div class="artifact-icon ${getTypeClass(art.type)}">${getTypeIcon(art.type)}</div>
     <div class="artifact-name">${art.title}</div>
     ${courseBadge}${descSnip}
     <div class="artifact-meta">${dateStr}</div>
